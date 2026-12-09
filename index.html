@@ -22,14 +22,15 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="text-base font-bold" id="appTitle">এলাকার সেবা</h1>
-            <select id="headerState" onchange="syncState(this.value)" class="bg-amber-400 text-emerald-950 text-[11px] font-bold px-2 py-0.5 rounded-full outline-none max-w-[110px]"></select>
+            <select id="headerState" onchange="syncState(this.value)" class="bg-amber-400 text-emerald-950 text-[11px] font-bold px-2 py-0.5 rounded-full outline-none max-w-[105px]"></select>
           </div>
           <p class="text-[11px] text-emerald-100">ফ্রি পোস্ট • দরদাম • ডিল হলে নম্বর আনলক</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
+        <button onclick="referApp()" class="px-2.5 py-1.5 rounded-xl bg-emerald-700 border border-emerald-400/50 text-white text-[11px] font-bold">📤 রেফার</button>
         <button onclick="openSubModal()" id="vipTopBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300 text-amber-200 text-[11px] font-bold">👑 ₹75 পাস</button>
-        <button onclick="toggleLang()" id="langBtn" class="w-9 h-9 rounded-full bg-amber-400 text-emerald-950 font-bold text-xs">EN</button>
+        <button onclick="toggleLang()" id="langBtn" class="w-8 h-8 rounded-full bg-amber-400 text-emerald-950 font-bold text-xs">EN</button>
       </div>
     </div>
 
@@ -46,15 +47,28 @@
 
     <!-- TAB 1: HOME -->
     <section id="tab-home" class="space-y-3">
-      <!-- LIFETIME SUBSCRIPTION ₹75 -->
-      <div class="bg-gradient-to-r from-amber-50 to-amber-100 border border-amber-300 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
-        <div>
-          <h3 class="text-xs font-bold text-amber-950" id="subTitle">লাইফটাইম মেম্বার সাবস্ক্রিপশন (মাত্র ₹75)</h3>
-          <p class="text-[11px] text-amber-800 mt-0.5 leading-snug" id="subDesc">
-            ১ বার ₹75 দিলে সারাজীবন আনলিমিটেড পোস্ট ও মেম্বার ব্যাজ পাবেন। <b>(নম্বর আনলক করতে ডিল হলে ₹29 আলাদা দিতে হবে)</b>
-          </p>
+      <!-- LIFETIME SUBSCRIPTION & REFER OFFER CARD -->
+      <div class="bg-gradient-to-r from-amber-50 to-amber-100 border border-amber-300 rounded-2xl p-3 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold text-amber-950" id="subTitle">লাইফটাইম মেম্বার পাস (₹75 | রেফার করলে ₹50!)</h3>
+            <p class="text-[11px] text-amber-800 mt-0.5 leading-snug" id="subDesc">
+              ১ বার পেমেন্টে সারাজীবন VIP মেম্বার। <b>অ্যাপটি শেয়ার/রেফার করলেই ₹75-এর বদলে মাত্র ₹50!</b> (নম্বর আনলক ডিল হলে ₹29 আলাদা)
+            </p>
+          </div>
+          <button onclick="openSubModal()" id="subBtn" class="bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">সাবস্ক্রাইব ₹75</button>
         </div>
-        <button onclick="openSubModal()" id="subBtn" class="bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">সাবস্ক্রাইব ₹75</button>
+
+        <!-- IN-APP REFER / SHARE BAR -->
+        <div class="bg-white/85 border border-amber-200 rounded-xl p-2 flex items-center justify-between gap-2">
+          <div class="text-[11px]">
+            <p class="font-bold text-emerald-900" id="referStatusTxt">🎁 বন্ধুদের শেয়ার করলে ₹25 ছাড় (মাত্র ₹50)!</p>
+            <p class="text-[10px] text-gray-600" id="referCountTxt">আপনার রেফার সংখ্যা: 0 জন</p>
+          </div>
+          <button onclick="referApp()" class="brand-green text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shrink-0 shadow-sm">
+            📤 শেয়ার / রেফার করুন
+          </button>
+        </div>
       </div>
 
       <!-- NEAR FIRST GPS BAR -->
@@ -156,7 +170,7 @@
     </section>
 
     <!-- TAB 4: ADMIN (UPI) -->
-    <section id="tab-admin" class="space-y-3">
+    <section id="tab-admin" class="hidden space-y-3">
       <div id="adminLock" class="bg-white rounded-2xl p-5 border text-center space-y-3">
         <div class="text-3xl">🔐</div>
         <h2 class="text-base font-bold">Admin (UPI) সিকিউরিটি লক</h2>
@@ -174,9 +188,10 @@
         </div>
         <input type="text" id="inPayee" class="w-full border rounded-xl px-3 py-2 text-xs" placeholder="প্রাপকের নাম" />
         <input type="text" id="inUpi" class="w-full border rounded-xl px-3 py-2 text-xs" placeholder="UPI ID" />
-        <div class="grid grid-cols-2 gap-2">
-          <input type="number" id="inDeal" class="border rounded-xl px-3 py-2 text-xs" placeholder="ডিল ফি ₹29" />
-          <input type="number" id="inSub" class="border rounded-xl px-3 py-2 text-xs" placeholder="সাবস্ক্রিপশন ₹75" />
+        <div class="grid grid-cols-3 gap-2">
+          <input type="number" id="inDeal" class="border rounded-xl px-2.5 py-2 text-xs" placeholder="ডিল ₹29" />
+          <input type="number" id="inSub" class="border rounded-xl px-2.5 py-2 text-xs" placeholder="পাস ₹75" />
+          <input type="number" id="inRefSub" class="border rounded-xl px-2.5 py-2 text-xs" placeholder="রেফার ₹50" />
         </div>
         <button onclick="saveAdmin()" class="w-full brand-green text-white font-bold py-2.5 rounded-xl text-xs">💾 সেটিংস সেভ করুন</button>
       </div>
@@ -227,11 +242,15 @@
       </div>
       <div class="p-4 text-center space-y-3">
         <p class="text-xs text-gray-600" id="payNote"></p>
+        <div id="modalReferBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-xs">
+          <p class="text-emerald-900 font-bold">🎁 এখনই রেফার করলে ₹75-এর বদলে ₹50 লাগবে!</p>
+          <button onclick="referApp(true)" class="mt-1 brand-green text-white font-bold px-3 py-1 rounded-lg text-[11px]">📤 WhatsApp-এ রেফার করে ₹50 করুন</button>
+        </div>
         <div class="bg-gray-50 border-2 border-dashed border-emerald-300 rounded-2xl p-3 inline-block">
           <img id="qrImg" src="" alt="QR" class="w-40 h-40 mx-auto bg-white p-1" />
           <p class="text-xs font-bold mt-2" id="qrName">Golap Khan</p>
           <p class="text-[11px] font-mono text-[#0b5d3b]" id="qrUpi">7365859166-2@ybl</p>
-          <p class="text-lg font-extrabold text-emerald-900">₹<span id="qrAmt">29</span></p>
+          <p class="text-lg font-extrabold text-emerald-900">₹<span id="qrAmt">75</span></p>
         </div>
         <a id="upiDeepLink" href="#" class="block w-full bg-[#5f259f] text-white font-bold py-2.5 rounded-xl text-xs">📲 PhonePe / GPay অ্যাপ খুলুন</a>
         <div class="text-left bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
@@ -247,21 +266,22 @@
   <script>
     const STATES = ["West Bengal","Kerala","Maharashtra","Delhi","Karnataka","Tamil Nadu","Uttar Pradesh","Bihar","Assam","Odisha","Jharkhand","Gujarat","Rajasthan","Punjab","Haryana","Madhya Pradesh","Telangana","Andhra Pradesh","Chhattisgarh","Uttarakhand","Himachal Pradesh","Tripura","Meghalaya","Manipur","Nagaland","Mizoram","Arunachal Pradesh","Sikkim","Goa"];
 
-    let cfg = JSON.parse(localStorage.getItem("es_cfg3")) || {
-      payee: "Golap Khan", upi: "7365859166-2@ybl", dealFee: 29, subFee: 75, pin: "7365"
+    let cfg = JSON.parse(localStorage.getItem("es_cfg4")) || {
+      payee: "Golap Khan", upi: "7365859166-2@ybl", dealFee: 29, subFee: 75, refSubFee: 50, pin: "7365"
     };
 
-    let posts = JSON.parse(localStorage.getItem("es_posts3")) || [
+    let posts = JSON.parse(localStorage.getItem("es_posts4")) || [
       { id: "p1", type: "worker", name: "সুব্রত মণ্ডল (Rajmistry)", org: "", cat: "রাজমিস্ত্রি", rate: 700, unit: "/দিন", state: "West Bengal", pin: "741249", addr: "পানপুর বাজার পাড়া, হরিণঘাটা, নদীয়া", lat: 22.9562, lng: 88.5671, phone: "9832411245", desc: "পাকা ইটের গাঁথনি, ছাদ ঢালাই, প্লাস্টার ও বাথরুম টাইলস বসানোর অভিজ্ঞ মিস্ত্রি।" },
       { id: "p2", type: "job", name: "রহিম শেখ (মালিক)", org: "নিউ স্টার গার্মেন্টস কারখানা", cat: "কারখানা / মিল", rate: 14500, unit: "/মাস", state: "West Bengal", pin: "741222", addr: "চাকদহ স্টেশন রোড, নদীয়া", lat: 23.0768, lng: 88.5205, phone: "9733189042", desc: "গার্মেন্টস কারখানায় প্যাকিং ও মেশিন হেল্পার পদে ৮ জন কর্মী প্রয়োজন।" },
       { id: "p3", type: "job", name: "অমিত সাহা", org: "সাহা ইলেকট্রনিক্স দোকান", cat: "দোকান স্টাফ", rate: 11000, unit: "/মাস", state: "West Bengal", pin: "741235", addr: "কল্যাণী মেইন মার্কেট, নদীয়া", lat: 22.9751, lng: 88.4345, phone: "9002456718", desc: "দোকানে কাস্টমার সামলানো ও বিলিংয়ের জন্য ২ জন সৎ সেলস স্টাফ লাগবে।" },
       { id: "p4", type: "worker", name: "ফারুক আহমেদ", org: "প্রাইভেট ও কমার্শিয়াল ড্রাইভার", cat: "ড্রাইভার", rate: 850, unit: "/দিন", state: "Kerala", pin: "673001", addr: "কোঝিকোড় (Calicut), কেরালা", lat: 11.2588, lng: 75.7804, phone: "9447123490", desc: "গাড়ি চালানোর ৮ বছরের অভিজ্ঞতা আছে। কোম্পানি বা পার্সোনাল গাড়ির জন্য যোগাযোগ করুন।" }
     ];
 
-    let unlocked = JSON.parse(localStorage.getItem("es_unlk3")) || [];
-    let isSubActive = localStorage.getItem("es_sub3") === "true";
-    let usedUtrs = JSON.parse(localStorage.getItem("es_utrs3")) || [];
-    let chats = JSON.parse(localStorage.getItem("es_chats3")) || {};
+    let unlocked = JSON.parse(localStorage.getItem("es_unlk4")) || [];
+    let isSubActive = localStorage.getItem("es_sub4") === "true";
+    let referCount = Number(localStorage.getItem("es_ref4") || 0);
+    let usedUtrs = JSON.parse(localStorage.getItem("es_utrs4")) || [];
+    let chats = JSON.parse(localStorage.getItem("es_chats4")) || {};
     let uLoc = { lat: 22.9562, lng: 88.5671 };
     let postLoc = { lat: null, lng: null };
     let selState = "ALL";
@@ -269,7 +289,16 @@
     let activeChatId = null;
     let payCtx = null;
 
+    function getCurrentSubPrice() {
+      return referCount >= 1 ? cfg.refSubFee : cfg.subFee;
+    }
+
     function init() {
+      // Check if opened via referral link
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("ref")) {
+        localStorage.setItem("es_referred_by", urlParams.get("ref"));
+      }
       ["headerState", "homeState", "fState"].forEach(id => {
         const el = document.getElementById(id);
         const first = id === "fState" ? "" : `<option value="ALL">🇮🇳 সব রাজ্য</option>`;
@@ -278,6 +307,26 @@
       updateSubBanner();
       getGPS(false);
       renderLists();
+    }
+
+    function referApp(fromModal = false) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const refLink = `${baseUrl}?ref=ELAKAR${Date.now().toString().slice(-4)}`;
+      const msg = `🏠 *এলাকার সেবা (Elakar Seba)* — সারা ভারতের কাজ ও মিস্ত্রি খোঁজার সেরা অ্যাপ!\n\n✅ দোকান, কোম্পানি, কারখানা, ড্রাইভার, রাজমিস্ত্রি, ইলেকট্রিশিয়ান — সব কাজ ও কর্মী খুঁজুন বা ফ্রি পোস্ট করুন।\n✅ সরাসরি চ্যাট ও ডিল হলে নম্বর আনলক।\n\n👇 এখনই লিংকে ক্লিক করে অ্যাপটি খুলুন:\n${refLink}`;
+
+      referCount += 1;
+      localStorage.setItem("es_ref4", String(referCount));
+      updateSubBanner();
+
+      if (fromModal && payCtx && payCtx.mode === "sub") {
+        openSubModal();
+      }
+
+      if (navigator.share) {
+        navigator.share({ title: "এলাকার সেবা | Elakar Seba", text: msg, url: refLink }).catch(() => {});
+      } else {
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+      }
     }
 
     function syncState(v) {
@@ -364,7 +413,6 @@
     function renderLists() {
       const hq = document.getElementById("homeSearch").value.toLowerCase();
       const jq = document.getElementById("jobSearch").value.toLowerCase();
-
       const sortNear = arr => arr.map(p => ({ ...p, d: distKm(uLoc.lat, uLoc.lng, p.lat, p.lng) })).sort((a, b) => a.d - b.d);
 
       const hList = sortNear(posts.filter(p =>
@@ -402,7 +450,7 @@
         phone: document.getElementById("fPhone").value,
         desc: document.getElementById("fDesc").value
       });
-      localStorage.setItem("es_posts3", JSON.stringify(posts));
+      localStorage.setItem("es_posts4", JSON.stringify(posts));
       e.target.reset();
       renderLists();
       showTab(formType === "job" ? "jobs" : "home");
@@ -433,17 +481,24 @@
       if (!inp.value.trim()) return;
       chats[activeChatId].push({ me: true, txt: inp.value.trim() });
       inp.value = "";
-      localStorage.setItem("es_chats3", JSON.stringify(chats));
+      localStorage.setItem("es_chats4", JSON.stringify(chats));
       drawChat();
     }
 
     function openSubModal() {
       if (isSubActive) { alert("👑 আপনার লাইফটাইম মেম্বার সাবস্ক্রিপশন ইতিমধ্যে চালু আছে!"); return; }
       payCtx = { mode: "sub" };
-      showPay(cfg.subFee, "লাইফটাইম মেম্বার পাস (১ বার পেমেন্ট)", "একবার ₹" + cfg.subFee + " দিলে সারাজীবন VIP মেম্বার থাকবেন। (নম্বর আনলক করতে ডিল হলে ₹" + cfg.dealFee + " আলাদা লাগবে)");
+      const price = getCurrentSubPrice();
+      const hasDiscount = referCount >= 1;
+      document.getElementById("modalReferBox").classList.toggle("hidden", hasDiscount);
+      const note = hasDiscount
+        ? `🎉 রেফার ডিসকাউন্ট চালু! ₹${cfg.subFee}-এর বদলে মাত্র ₹${price} পেমেন্ট করে সারাজীবন VIP মেম্বার হন। (নম্বর আনলক ডিল হলে ₹${cfg.dealFee} আলাদা লাগবে)`
+        : `একবার ₹${price} দিলে সারাজীবন VIP মেম্বার থাকবেন। নিচের বাটন থেকে রেফার করলে মাত্র ₹${cfg.refSubFee} লাগবে!`;
+      showPay(price, `লাইফটাইম মেম্বার পাস (₹${price})`, note);
     }
     function openDealPay(id) {
       payCtx = { mode: "deal", id };
+      document.getElementById("modalReferBox").classList.add("hidden");
       showPay(cfg.dealFee, "ডিল কনফার্ম নম্বর আনলক", "ডিল পাকা হলে ₹" + cfg.dealFee + " পেমেন্ট করে ১২-সংখ্যার UTR নম্বর দিন, সাথে সাথে নম্বর আনলক হবে।");
     }
     function showPay(amt, title, note) {
@@ -470,15 +525,15 @@
         return;
       }
       usedUtrs.push(utr);
-      localStorage.setItem("es_utrs3", JSON.stringify(usedUtrs));
+      localStorage.setItem("es_utrs4", JSON.stringify(usedUtrs));
       if (payCtx.mode === "sub") {
         isSubActive = true;
-        localStorage.setItem("es_sub3", "true");
+        localStorage.setItem("es_sub4", "true");
         updateSubBanner();
         alert("🎉 সারাজীবনের জন্য লাইফটাইম সাবস্ক্রিপশন চালু হয়েছে!");
       } else {
         unlocked.push(payCtx.id);
-        localStorage.setItem("es_unlk3", JSON.stringify(unlocked));
+        localStorage.setItem("es_unlk4", JSON.stringify(unlocked));
         renderLists();
         alert("✅ ডিল কনফার্ম! মোবাইল নম্বর আনলক হয়েছে।");
       }
@@ -486,10 +541,22 @@
     }
 
     function updateSubBanner() {
+      const price = getCurrentSubPrice();
+      document.getElementById("referCountTxt").textContent = `আপনার রেফার সংখ্যা: ${referCount} জন`;
       if (isSubActive) {
         document.getElementById("vipTopBtn").textContent = "👑 VIP মেম্বার";
         document.getElementById("subTitle").textContent = "👑 আপনি সারাজীবনের VIP মেম্বার!";
         document.getElementById("subBtn").textContent = "✅ অ্যাক্টিভ";
+        return;
+      }
+      if (referCount >= 1) {
+        document.getElementById("vipTopBtn").textContent = `👑 ₹${price} পাস`;
+        document.getElementById("subTitle").textContent = `🎉 রেফার অফার চালু! লাইফটাইম পাস মাত্র ₹${price}`;
+        document.getElementById("subBtn").textContent = `সাবস্ক্রাইব ₹${price}`;
+        document.getElementById("referStatusTxt").textContent = `✅ রেফার ডিসকাউন্ট চালু (₹${cfg.subFee} → ₹${price})!`;
+      } else {
+        document.getElementById("vipTopBtn").textContent = `👑 ₹${cfg.subFee} পাস`;
+        document.getElementById("subBtn").textContent = `সাবস্ক্রাইব ₹${cfg.subFee}`;
       }
     }
 
@@ -503,6 +570,7 @@
         document.getElementById("inUpi").value = cfg.upi;
         document.getElementById("inDeal").value = cfg.dealFee;
         document.getElementById("inSub").value = cfg.subFee;
+        document.getElementById("inRefSub").value = cfg.refSubFee;
       } else alert("❌ ভুল PIN!");
     }
     function lockAdmin() {
@@ -514,7 +582,9 @@
       cfg.upi = document.getElementById("inUpi").value;
       cfg.dealFee = Number(document.getElementById("inDeal").value);
       cfg.subFee = Number(document.getElementById("inSub").value);
-      localStorage.setItem("es_cfg3", JSON.stringify(cfg));
+      cfg.refSubFee = Number(document.getElementById("inRefSub").value);
+      localStorage.setItem("es_cfg4", JSON.stringify(cfg));
+      updateSubBanner();
       renderLists();
       alert("✅ সেভ হয়েছে!");
     }
