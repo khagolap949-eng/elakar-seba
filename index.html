@@ -1,297 +1,323 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>এলাকার সেবা | Local Service &amp; Job Marketplace</title>
-  <meta name="theme-color" content="#059669">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>এলাকার সেবা | Elakar Seba - All India Job & Service Marketplace</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap');
-    * { font-family: 'Hind Siliguri', system-ui, sans-serif; }
-    body { background-color: #f1f5f9; color: #0f172a; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .card-shadow { box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background-color: #f3f6f4;
+      color: #1a2421;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input, textarea, select {
+      user-select: text;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .brand-green { background-color: #0b5d3b; }
+    .brand-green-dark { background-color: #074229; }
+    .brand-text { color: #0b5d3b; }
+    .brand-border { border-color: #0b5d3b; }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+    .pulse-soft {
+      animation: pulseSoft 2.5s infinite ease-in-out;
+    }
   </style>
 </head>
-<body class="pb-20">
+<body class="max-w-md mx-auto min-h-screen bg-[#f3f6f4] shadow-2xl relative pb-24">
 
-  <!-- Top Header -->
-  <header class="bg-emerald-700 text-white sticky top-0 z-40 shadow-md">
-    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+  <!-- TOP HEADER -->
+  <header class="brand-green text-white px-4 pt-3 pb-4 rounded-b-3xl shadow-md sticky top-0 z-30">
+    <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 bg-white text-emerald-700 rounded-xl flex items-center justify-center font-bold text-xl shadow">
-          📍
+        <div class="w-11 h-11 rounded-2xl bg-[#137a4f] border border-emerald-400/40 flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg font-bold leading-tight">এলাকার সেবা</h1>
-            <span id="db-status" class="text-[11px] bg-emerald-900/70 text-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="status-dot"></span>
-              <span id="status-text">Connecting...</span>
-            </span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-lg font-bold leading-tight tracking-tight" data-bn="এলাকার সেবা" data-en="Elakar Seba">এলাকার সেবা</h1>
+            <select id="headerStateFilter" onchange="syncStateFilter(this.value)" class="bg-amber-400 text-emerald-950 text-[11px] font-bold px-2 py-0.5 rounded-full outline-none cursor-pointer max-w-[115px] truncate">
+              <option value="ALL">🇮🇳 সারা ভারত</option>
+            </select>
           </div>
-          <p class="text-[11px] text-emerald-100">বাজার পাড়া ও সংলগ্ন এলাকা • সরাসরি যোগাযোগ</p>
+          <p class="text-[11px] text-emerald-100/90 mt-0.5" data-bn="ফ্রি পোস্ট • দরদাম • ডিল হলে নম্বর আনলক" data-en="Free Post • Negotiate • Unlock on Deal">ফ্রি পোস্ট • দরদাম • ডিল হলে নম্বর আনলক</p>
         </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openSubscriptionModal()" id="headerVipBadge" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[11px] font-bold flex items-center gap-1 active:scale-95">
+          <span>👑</span><span id="headerVipText">₹75 পাস</span>
+        </button>
+        <button onclick="toggleLanguage()" id="langBtn" class="w-9 h-9 rounded-full bg-amber-400 text-emerald-950 font-bold text-xs shadow active:scale-95">EN</button>
       </div>
     </div>
 
-    <!-- Emergency Bar -->
-    <div class="bg-emerald-800/80 px-3 py-1.5 overflow-x-auto no-scrollbar">
-      <div class="max-w-lg mx-auto flex items-center gap-2 text-xs whitespace-nowrap">
-        <span class="font-semibold text-amber-300">🚨 জরুরি:</span>
-        <a href="tel:112" class="bg-rose-600 px-2.5 py-0.5 rounded-full font-medium">📞 112 পুলিশ</a>
-        <a href="tel:108" class="bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full font-bold">🚑 108 অ্যাম্বুলেন্স</a>
-        <a href="tel:101" class="bg-red-600 px-2.5 py-0.5 rounded-full font-medium">🚒 101 দমকল</a>
-      </div>
+    <!-- EMERGENCY SOS BAR -->
+    <div class="mt-3 bg-[#074229] rounded-2xl px-2.5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar border border-emerald-600/30">
+      <span class="text-[11px] font-semibold text-emerald-200 whitespace-nowrap shrink-0" data-bn="জরুরি SOS:" data-en="Emergency SOS:">জরুরি SOS:</span>
+      <a href="tel:112" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1 shrink-0">
+        <span>🚨</span><span>112 পুলিশ</span>
+      </a>
+      <a href="tel:108" class="bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1 shrink-0 border border-emerald-500/40">
+        <span>🚑</span><span>108 অ্যাম্বুলেন্স</span>
+      </a>
+      <a href="tel:101" class="bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1 shrink-0 border border-emerald-500/40">
+        <span>🚒</span><span>101 দমকল</span>
+      </a>
+      <a href="tel:1930" class="bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1 shrink-0 border border-emerald-500/40">
+        <span>🛡️</span><span>1930 সাইবার</span>
+      </a>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="max-w-lg mx-auto px-3 pt-3">
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="px-3.5 pt-3 space-y-3">
 
-    <!-- Post Banner -->
-    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-3 flex items-center justify-between gap-3">
-      <p class="text-xs text-emerald-900 leading-relaxed">
-        <strong>কাজ পোস্ট ও আবেদন একদম ফ্রি!</strong> সবার ফোনে আপনার পোস্ট সাথে সাথে লাইভ দেখাবে।
-      </p>
-      <button onclick="openPostModal()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shrink-0 shadow">
-        + ফ্রি পোস্ট
-      </button>
-    </div>
+    <!-- ==================== TAB 1: HOME / SERVICES & WORKERS ==================== -->
+    <section id="tab-home" class="space-y-3">
 
-    <!-- Tabs -->
-    <div class="grid grid-cols-2 bg-white p-1 rounded-xl shadow-sm mb-3 border border-slate-200">
-      <button id="tab-client" onclick="switchTab('client')" class="py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white transition">
-        কাজের পোস্ট (গ্রাহক)
-      </button>
-      <button id="tab-worker" onclick="switchTab('worker')" class="py-2 text-xs font-bold rounded-lg text-slate-600 transition">
-        কাজের আবেদন (মিস্ত্রি)
-      </button>
-    </div>
-
-    <!-- Area Filter -->
-    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-2">
-      <button onclick="filterArea('সব এলাকা')" class="area-btn bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0">সব এলাকা</button>
-      <button onclick="filterArea('বাজার পাড়া')" class="area-btn bg-white text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0">বাজার পাড়া</button>
-      <button onclick="filterArea('স্টেশন রোড')" class="area-btn bg-white text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0">স্টেশন রোড</button>
-      <button onclick="filterArea('পূর্ব পাড়া')" class="area-btn bg-white text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0">পূর্ব পাড়া</button>
-      <button onclick="filterArea('দক্ষিণ পাড়া')" class="area-btn bg-white text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0">দক্ষিণ পাড়া</button>
-    </div>
-
-    <!-- Posts Feed -->
-    <div id="posts-container" class="space-y-3">
-      <div class="text-center py-10 text-slate-400 text-sm">অনলাইন ডেটাবেস থেকে পোস্ট লোড হচ্ছে...</div>
-    </div>
-
-  </main>
-
-  <!-- New Post Modal -->
-  <div id="post-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-xl">
-      <div class="flex items-center justify-between border-b pb-3 mb-4">
-        <h2 class="text-base font-bold text-slate-800">নতুন পোস্ট করুন (লাইভ)</h2>
-        <button onclick="closePostModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      <!-- SEPARATE LIFETIME SUBSCRIPTION CARD (₹75) -->
+      <div id="subBannerCard" class="bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-100 border border-amber-300 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2.5">
+        <div class="flex items-start gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shrink-0 shadow">👑</div>
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h3 class="text-xs font-bold text-amber-950" id="subBannerTitle">লাইফটাইম মেম্বার সাবস্ক্রিপশন (মাত্র ₹75)</h3>
+              <span id="subStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">১ বার পেমেন্ট • সারাজীবন</span>
+            </div>
+            <p class="text-[11px] text-amber-800 mt-0.5 leading-snug" id="subBannerDesc">
+              একবার ₹75 দিয়ে সারাজীবন আনলিমিটেড পোস্ট ও মেম্বার ব্যাজ পান। <b>(নম্বর আনলক করতে ডিল হলে ₹29 আলাদা দিতে হবে)</b>
+            </p>
+          </div>
+        </div>
+        <button onclick="openSubscriptionModal()" id="subBannerBtn" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl whitespace-nowrap shrink-0 shadow active:scale-95">
+          সাবস্ক্রাইব ₹75
+        </button>
       </div>
-      <form id="post-form" onsubmit="submitPost(event)" class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">পোস্টের ধরন</label>
-          <select id="p-type" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50">
-            <option value="client">আমার মিস্ত্রি/কর্মী প্রয়োজন (গ্রাহক)</option>
-            <option value="worker">আমি কাজ খুঁজছি (মিস্ত্রি/কর্মী)</option>
+
+      <!-- NEAR FIRST + GPS LOCATION BAR -->
+      <div class="bg-white border border-emerald-100 rounded-2xl p-2.5 shadow-sm flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-[#0b5d3b] flex items-center justify-center shrink-0 text-base">📍</span>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-gray-800 truncate" id="gpsStatusLabel">কাছের পোস্ট আগে দেখানো হচ্ছে (Near First)</p>
+            <p class="text-[10px] text-gray-500 truncate" id="gpsCoordText">সঠিক দূরত্ব দেখতে লোকেশন অন করুন</p>
+          </div>
+        </div>
+        <button onclick="detectUserLocation(true)" class="bg-[#0b5d3b] text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl whitespace-nowrap shrink-0 active:scale-95">
+          📡 লোকেশন ধরুন
+        </button>
+      </div>
+
+      <!-- SMART SEARCH BOX & ALL-INDIA STATE FILTER -->
+      <div class="space-y-2">
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <input
+              type="text"
+              id="homeSearchInput"
+              oninput="renderHomeList()"
+              placeholder="দোকান, কোম্পানি, কারখানা, ড্রাইভার, মিস্ত্রি, পিন কোড..."
+              class="w-full bg-white border border-gray-200 focus:border-[#0b5d3b] rounded-2xl pl-9 pr-16 py-2.5 text-xs outline-none shadow-sm"
+            />
+            <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
+            <div class="absolute right-2 top-1.5 flex items-center gap-1">
+              <button onclick="clearSearch('homeSearchInput')" id="clearHomeSearchBtn" class="hidden text-gray-400 hover:text-gray-600 text-xs px-1">✕</button>
+              <button onclick="startVoiceSearch('homeSearchInput')" title="ভয়েস সার্চ" class="w-7 h-7 rounded-full bg-emerald-50 text-[#0b5d3b] flex items-center justify-center text-xs active:scale-90">🎤</button>
+            </div>
+          </div>
+
+          <select id="homeStateFilter" onchange="syncStateFilter(this.value)" class="bg-white border border-gray-200 rounded-2xl px-2.5 py-2.5 text-xs font-semibold text-gray-700 outline-none shadow-sm max-w-[118px]">
+            <option value="ALL">🇮🇳 সব রাজ্য</option>
           </select>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">কাজের ধরন</label>
-            <input type="text" id="p-category" required placeholder="যেমন: রাজমিস্ত্রি, ইলেকট্রিশিয়ান" class="w-full border border-slate-300 rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">এলাকা</label>
-            <select id="p-area" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50">
-              <option value="বাজার পাড়া">বাজার পাড়া</option>
-              <option value="স্টেশন রোড">স্টেশন রোড</option>
-              <option value="পূর্ব পাড়া">পূর্ব পাড়া</option>
-              <option value="দক্ষিণ পাড়া">দক্ষিণ পাড়া</option>
-            </select>
-          </div>
+
+        <!-- QUICK SEARCH SUGGESTION CHIPS -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="quickSearch('দোকান')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🏪 দোকান স্টাফ</button>
+          <button onclick="quickSearch('কোম্পানি')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🏢 কোম্পানি</button>
+          <button onclick="quickSearch('কারখানা')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🏭 কারখানা</button>
+          <button onclick="quickSearch('ড্রাইভার')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🚗 ড্রাইভার</button>
+          <button onclick="quickSearch('রাজমিস্ত্রি')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🧱 রাজমিস্ত্রি</button>
+          <button onclick="quickSearch('ইলেকট্রিশিয়ান')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">⚡ ইলেকট্রিশিয়ান</button>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">আপনার নাম</label>
-            <input type="text" id="p-name" required placeholder="নাম লিখুন" class="w-full border border-slate-300 rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">মজুরি / বাজেট</label>
-            <input type="text" id="p-rate" required placeholder="যেমন: ₹750/দিন" class="w-full border border-slate-300 rounded-xl px-3 py-2">
-          </div>
-        </div>
+      </div>
+
+      <!-- CATEGORY FILTER PILLS -->
+      <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+      <!-- PROMO BANNER TO JOBS MARKET -->
+      <div class="bg-white border border-gray-200/80 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">মোবাইল নম্বর</label>
-          <input type="tel" id="p-phone" required placeholder="১০ সংখ্যার মোবাইল নম্বর" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+          <p class="text-xs font-bold text-gray-800">ফ্রি পোস্ট ও দরদাম • ডিল হলে নম্বর আনলক</p>
+          <p class="text-[11px] text-gray-500 mt-0.5">দোকান, কোম্পানি, কারখানা বা মিস্ত্রির সাথে কথা বলুন</p>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">কাজের বিবরণ</label>
-          <textarea id="p-desc" rows="2" required placeholder="কাজ সম্পর্কে বিস্তারিত লিখুন..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
-        </div>
-        <button type="submit" id="submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow">
-          অনলাইনে পোস্ট প্রকাশ করুন
+        <button onclick="switchTab('jobs')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl whitespace-nowrap shadow-sm active:scale-95">
+          কাজের বাজার →
         </button>
-      </form>
-    </div>
-  </div>
+      </div>
 
-  <!-- Firebase Realtime Database Integration -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+      <!-- RESULTS COUNT -->
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-bold text-gray-700" id="homeResultCount">মোট পোস্ট দেখানো হচ্ছে</span>
+        <span class="text-[11px] text-[#0b5d3b] font-semibold">📍 কাছের পোস্ট সবার আগে</span>
+      </div>
 
-    const firebaseConfig = {
-      databaseURL: "https://elakar-seba-default-rtdb.firebaseio.com/"
-    };
+      <!-- LISTINGS CONTAINER -->
+      <div id="homeListingsContainer" class="space-y-3"></div>
+    </section>
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const postsRef = ref(db, 'posts');
-
-    let allPosts = [];
-    let currentTab = 'client';
-    let currentArea = 'সব এলাকা';
-
-    onValue(postsRef, (snapshot) => {
-      document.getElementById('status-dot').className = "w-2 h-2 rounded-full bg-emerald-400";
-      document.getElementById('status-text').innerText = "Online Live";
-
-      const data = snapshot.val();
-      if (data) {
-        allPosts = Object.keys(data).map(key => ({ id: key, ...data[key] })).reverse();
-      } else {
-        const initialPosts = [
-          {
-            type: 'client',
-            category: 'রাজমিস্ত্রি',
-            area: 'বাজার পাড়া',
-            name: 'সুজিত মণ্ডল',
-            rate: '₹750/দিন',
-            phone: '9832000090',
-            desc: 'নতুন ঘরের প্লাস্টার ও বাথরুমের গাঁথনির কাজের জন্য ২ জন অভিজ্ঞ রাজমিস্ত্রি প্রয়োজন।',
-            createdAt: Date.now()
-          },
-          {
-            type: 'client',
-            category: 'ইলেকট্রিশিয়ান',
-            area: 'স্টেশন রোড',
-            name: 'আব্দুল করিম',
-            rate: '₹1,200 (চুক্তি)',
-            phone: '9733000041',
-            desc: 'দোকানের মেইন সুইচ বোর্ড বদলানো এবং ৪টি এলইডি লাইট ও ফ্যানের ওয়্যারিং করতে হবে।',
-            createdAt: Date.now() - 1000
-          }
-        ];
-        initialPosts.forEach(p => push(postsRef, p));
-      }
-      renderPosts();
-    }, (error) => {
-      document.getElementById('status-dot').className = "w-2 h-2 rounded-full bg-rose-500";
-      document.getElementById('status-text').innerText = "DB Error";
-      console.error(error);
-    });
-
-    window.renderPosts = function() {
-      const container = document.getElementById('posts-container');
-      const filtered = allPosts.filter(p => {
-        const matchTab = p.type === currentTab;
-        const matchArea = currentArea === 'সব এলাকা' || p.area === currentArea;
-        return matchTab && matchArea;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm card-shadow">এই বিভাগে এখনো কোনো পোস্ট নেই। উপরের <strong>+ ফ্রি পোস্ট</strong> বাটনে চাপ দিয়ে প্রথম পোস্টটি করুন!</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(post => `
-        <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="flex items-center gap-2 text-xs">
-              <span class="bg-emerald-50 text-emerald-700 font-bold px-2.5 py-0.5 rounded-md">${post.category}</span>
-              <span class="text-slate-500">📍 ${post.area}</span>
-            </div>
-            <span class="bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs px-2.5 py-0.5 rounded-lg">${post.rate}</span>
+    <!-- ==================== TAB 2: JOBS & HIRING MARKET ==================== -->
+    <section id="tab-jobs" class="hidden space-y-3">
+      <div class="bg-gradient-to-r from-[#0b5d3b] to-[#137a4f] text-white rounded-2xl p-3.5 shadow">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">কাজের ও নিয়োগ বাজার (All India)</h2>
+            <p class="text-[11px] text-emerald-100 mt-0.5">দোকান, কোম্পানি, কারখানা, ড্রাইভার ও সব কাজের নিয়োগ</p>
           </div>
-          <h3 class="text-base font-bold text-slate-900 mb-1">${post.name}</h3>
-          <p class="text-xs text-slate-600 leading-relaxed mb-3">${post.desc}</p>
-          <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
-            <a href="tel:${post.phone}" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-center font-bold text-xs py-2 rounded-xl">
-              📞 সরাসরি কল করুন (${post.phone})
-            </a>
+          <button onclick="switchTab('post')" class="bg-amber-400 text-emerald-950 text-xs font-bold px-3 py-2 rounded-xl shadow active:scale-95">
+            + ফ্রি পোস্ট
+          </button>
+        </div>
+      </div>
+
+      <!-- SEARCH & STATE FILTER FOR JOBS -->
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input
+            type="text"
+            id="jobSearchInput"
+            oninput="renderJobsList()"
+            placeholder="কাজ, দোকান, কারখানা, ড্রাইভার, পিন কোড খুঁজুন..."
+            class="w-full bg-white border border-gray-200 focus:border-[#0b5d3b] rounded-2xl pl-9 pr-8 py-2.5 text-xs outline-none shadow-sm"
+          />
+          <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
+          <button onclick="clearSearch('jobSearchInput')" id="clearJobSearchBtn" class="hidden absolute right-2.5 top-2.5 text-gray-400 text-xs">✕</button>
+        </div>
+        <select id="jobStateFilter" onchange="syncStateFilter(this.value)" class="bg-white border border-gray-200 rounded-2xl px-2.5 py-2.5 text-xs font-semibold text-gray-700 outline-none shadow-sm max-w-[118px]">
+          <option value="ALL">🇮🇳 সব রাজ্য</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-bold text-gray-700" id="jobResultCount">নিয়োগ ও কাজের তালিকা</span>
+        <span class="text-[11px] text-[#0b5d3b] font-semibold">📍 Near First</span>
+      </div>
+
+      <div id="jobsListingsContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: POST / APPLY FORM ==================== -->
+    <section id="tab-post" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+          <div>
+            <h2 class="text-base font-bold text-gray-800">নতুন পোস্ট / কাজের আবেদন করুন</h2>
+            <p class="text-[11px] text-gray-500">ভারতের যেকোনো প্রান্ত থেকে সম্পূর্ণ ফ্রি পোস্ট করুন</p>
+          </div>
+          <span id="postMemberTag" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-[#0b5d3b] border border-emerald-200">ফ্রি পোস্ট</span>
+        </div>
+
+        <!-- POST TYPE SELECTOR -->
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">আপনি কী পোস্ট করতে চান?</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setPostType('worker')" id="btnTypeWorker" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-[#0b5d3b] bg-emerald-50 text-[#0b5d3b]">
+              👷 আমি কাজ করতে চাই / মিস্ত্রি / ড্রাইভার
+            </button>
+            <button type="button" onclick="setPostType('job')" id="btnTypeJob" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-gray-200 bg-gray-50 text-gray-600">
+              🏪 দোকান / কোম্পানি / কারখানায় লোক লাগবে
+            </button>
           </div>
         </div>
-      `).join('');
-    };
 
-    window.switchTab = function(tab) {
-      currentTab = tab;
-      document.getElementById('tab-client').className = tab === 'client'
-        ? 'py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white transition'
-        : 'py-2 text-xs font-bold rounded-lg text-slate-600 transition';
-      document.getElementById('tab-worker').className = tab === 'worker'
-        ? 'py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white transition'
-        : 'py-2 text-xs font-bold rounded-lg text-slate-600 transition';
-      renderPosts();
-    };
+        <form id="newPostForm" onsubmit="submitNewPost(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">আপনার নাম / দায়িত্বপ্রাপ্ত ব্যক্তির নাম *</label>
+            <input type="text" id="postName" required placeholder="যেমন: সুব্রত মণ্ডল / গোলাপ খান" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
+          </div>
 
-    window.filterArea = function(area) {
-      currentArea = area;
-      document.querySelectorAll('.area-btn').forEach(btn => {
-        if (btn.innerText === area) {
-          btn.className = 'area-btn bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0';
-        } else {
-          btn.className = 'area-btn bg-white text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-1.5 rounded-full shrink-0';
-        }
-      });
-      renderPosts();
-    };
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">দোকান / কোম্পানি / কারখানার নাম (যদি থাকে)</label>
+            <input type="text" id="postOrgName" placeholder="যেমন: মা তারা হার্ডওয়্যার / ABC গার্মেন্টস কারখানা" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
+          </div>
 
-    window.openPostModal = function() {
-      document.getElementById('post-modal').classList.remove('hidden');
-      document.getElementById('post-modal').classList.add('flex');
-    };
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">কাজের ধরন (Category) *</label>
+              <select id="postCategory" onchange="toggleCustomCategoryField(this.value)" class="w-full border border-gray-300 rounded-xl px-2.5 py-2.5 text-xs outline-none focus:border-[#0b5d3b] bg-white">
+                <option value="দোকান স্টাফ">🏪 দোকান / শো-রুম স্টাফ</option>
+                <option value="কোম্পানি / অফিস">🏢 কোম্পানি / অফিস স্টাফ</option>
+                <option value="কারখানা / মিল">🏭 কারখানা / মিল / গোডাউন</option>
+                <option value="ড্রাইভার">🚗 ড্রাইভার (গাড়ি/ট্রাক/অটো)</option>
+                <option value="রাজমিস্ত্রি">🧱 রাজমিস্ত্রি (Mason)</option>
+                <option value="ইলেকট্রিশিয়ান">⚡ ইলেকট্রিশিয়ান</option>
+                <option value="প্লাম্বার">🔧 প্লাম্বার (কলমিস্ত্রি)</option>
+                <option value="রঙ ও পুট্টি">🎨 রঙ ও পুট্টি মিস্ত্রি</option>
+                <option value="কাঠমিস্ত্রি">🪚 কাঠমিস্ত্রি (Carpenter)</option>
+                <option value="টাইলস ও মার্বেল">📐 টাইলস ও মার্বেল মিস্ত্রি</option>
+                <option value="ওয়েল্ডিং / গ্রিল">🔥 ওয়েল্ডিং ও গ্রিল মিস্ত্রি</option>
+                <option value="এসি ও ফ্রিজ">❄️ এসি ও ফ্রিজ মেকানিক</option>
+                <option value="গাড়ি মেকানিক">🔩 গাড়ি ও বাইক মেকানিক</option>
+                <option value="ডেলিভারি বয়">📦 ডেলিভারি পার্টনার</option>
+                <option value="হেল্পার / লেবার">💪 হেল্পার / জোগাড়ে / লেবার</option>
+                <option value="রাঁধুনি / ক্যাটারিং">🍳 রাঁধুনি ও ক্যাটারিং</option>
+                <option value="সিকিউরিটি গার্ড">🛡️ সিকিউরিটি গার্ড</option>
+                <option value="চাষবাস / কৃষি">🌾 চাষবাস ও কৃষি কাজ</option>
+                <option value="ডাক্তার / নার্স">🩺 ডাক্তার / নার্স / আয়া</option>
+                <option value="টিউশন / শিক্ষক">📚 গৃহশিক্ষক / টিউশন</option>
+                <option value="CUSTOM">✍️ অন্যান্য কাজ (নিজে লিখুন)</option>
+              </select>
+            </div>
 
-    window.closePostModal = function() {
-      document.getElementById('post-modal').classList.add('hidden');
-      document.getElementById('post-modal').classList.remove('flex');
-    };
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">মজুরি / বেতন (₹) *</label>
+              <div class="flex gap-1">
+                <input type="number" id="postRate" required placeholder="700" class="w-full border border-gray-300 rounded-xl px-2.5 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
+                <select id="postRateUnit" class="border border-gray-300 rounded-xl px-1.5 py-2.5 text-[11px] bg-white outline-none">
+                  <option value="/দিন">/দিন</option>
+                  <option value="/মাস">/মাস</option>
+                  <option value="/চুক্তি">/চুক্তি</option>
+                  <option value="/ট্রিপ">/ট্রিপ</option>
+                </select>
+              </div>
+            </div>
+          </div>
 
-    window.submitPost = async function(e) {
-      e.preventDefault();
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = true;
-      btn.innerText = "সেভ হচ্ছে...";
+          <div id="customCategoryBox" class="hidden">
+            <label class="block text-xs font-semibold text-gray-700 mb-1">কাজের নাম লিখুন *</label>
+            <input type="text" id="postCustomCategory" placeholder="যেমন: দর্জি / বিউটিশিয়ান / মোবাইল রিপেয়ারিং" class="w-full border border-amber-400 bg-amber-50/40 rounded-xl px-3 py-2.5 text-xs outline-none" />
+          </div>
 
-      const newPost = {
-        type: document.getElementById('p-type').value,
-        category: document.getElementById('p-category').value.trim(),
-        area: document.getElementById('p-area').value,
-        name: document.getElementById('p-name').value.trim(),
-        rate: document.getElementById('p-rate').value.trim(),
-        phone: document.getElementById('p-phone').value.trim(),
-        desc: document.getElementById('p-desc').value.trim(),
-        createdAt: Date.now()
-      };
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">রাজ্য (State) *</label>
+              <select id="postState" class="w-full border border-gray-300 rounded-xl px-2.5 py-2.5 text-xs bg-white outline-none focus:border-[#0b5d3b]"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">৬ সংখ্যার PIN কোড *</label>
+              <input type="text" id="postPincode" maxlength="6" pattern="[0-9]{6}" required placeholder="741249" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
+            </div>
+          </div>
 
-      try {
-        await push(postsRef, newPost);
-        document.getElementById('post-form').reset();
-        closePostModal();
-      } catch (err) {
-        alert("পোস্ট সেভ করতে সমস্যা হয়েছে। ইন্টারনেট সংযোগ চেক করুন।");
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "অনলাইনে পোস্ট প্রকাশ করুন";
-      }
-    };
-  </script>
-</body>
-</html>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">সম্পূর্ণ ঠিকানা (গ্রাম/পাড়া, শহর, জেলা) *</label>
+            <input type="text" id="postAddress" required placeholder="যেমন: পানপুর, মোল্লাবেলিয়া, হরিণঘাটা, নদীয়া" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
+          </div>
+
+          <!-- GPS LIVE LOCATION CAPTUR
