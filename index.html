@@ -2,322 +2,537 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>এলাকার সেবা | Elakar Seba - All India Job & Service Marketplace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>এলাকার সেবা | Elakar Seba</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Hind Siliguri', 'Inter', sans-serif;
-      background-color: #f3f6f4;
-      color: #1a2421;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-    input, textarea, select {
-      user-select: text;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    body { font-family: 'Hind Siliguri', sans-serif; background: #f3f6f4; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
     .brand-green { background-color: #0b5d3b; }
-    .brand-green-dark { background-color: #074229; }
-    .brand-text { color: #0b5d3b; }
-    .brand-border { border-color: #0b5d3b; }
-    @keyframes pulseSoft {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-    .pulse-soft {
-      animation: pulseSoft 2.5s infinite ease-in-out;
-    }
   </style>
 </head>
-<body class="max-w-md mx-auto min-h-screen bg-[#f3f6f4] shadow-2xl relative pb-24">
+<body class="max-w-md mx-auto min-h-screen bg-[#f3f6f4] pb-24">
 
-  <!-- TOP HEADER -->
+  <!-- HEADER -->
   <header class="brand-green text-white px-4 pt-3 pb-4 rounded-b-3xl shadow-md sticky top-0 z-30">
     <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-11 h-11 rounded-2xl bg-[#137a4f] border border-emerald-400/40 flex items-center justify-center shadow-inner shrink-0">
-          <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
-          </svg>
-        </div>
+      <div class="flex items-center gap-2">
+        <div class="w-10 h-10 rounded-2xl bg-[#137a4f] border border-emerald-400/40 flex items-center justify-center text-xl">🏠</div>
         <div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="text-lg font-bold leading-tight tracking-tight" data-bn="এলাকার সেবা" data-en="Elakar Seba">এলাকার সেবা</h1>
-            <select id="headerStateFilter" onchange="syncStateFilter(this.value)" class="bg-amber-400 text-emerald-950 text-[11px] font-bold px-2 py-0.5 rounded-full outline-none cursor-pointer max-w-[115px] truncate">
-              <option value="ALL">🇮🇳 সারা ভারত</option>
-            </select>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-bold" id="appTitle">এলাকার সেবা</h1>
+            <select id="headerState" onchange="syncState(this.value)" class="bg-amber-400 text-emerald-950 text-[11px] font-bold px-2 py-0.5 rounded-full outline-none max-w-[110px]"></select>
           </div>
-          <p class="text-[11px] text-emerald-100/90 mt-0.5" data-bn="ফ্রি পোস্ট • দরদাম • ডিল হলে নম্বর আনলক" data-en="Free Post • Negotiate • Unlock on Deal">ফ্রি পোস্ট • দরদাম • ডিল হলে নম্বর আনলক</p>
+          <p class="text-[11px] text-emerald-100">ফ্রি পোস্ট • দরদাম • ডিল হলে নম্বর আনলক</p>
         </div>
       </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openSubscriptionModal()" id="headerVipBadge" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[11px] font-bold flex items-center gap-1 active:scale-95">
-          <span>👑</span><span id="headerVipText">₹75 পাস</span>
-        </button>
-        <button onclick="toggleLanguage()" id="langBtn" class="w-9 h-9 rounded-full bg-amber-400 text-emerald-950 font-bold text-xs shadow active:scale-95">EN</button>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openSubModal()" id="vipTopBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300 text-amber-200 text-[11px] font-bold">👑 ₹75 পাস</button>
+        <button onclick="toggleLang()" id="langBtn" class="w-9 h-9 rounded-full bg-amber-400 text-emerald-950 font-bold text-xs">EN</button>
       </div>
     </div>
 
-    <!-- EMERGENCY SOS BAR -->
-    <div class="mt-3 bg-[#074229] rounded-2xl px-2.5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar border border-emerald-600/30">
-      <span class="text-[11px] font-semibold text-emerald-200 whitespace-nowrap shrink-0" data-bn="জরুরি SOS:" data-en="Emergency SOS:">জরুরি SOS:</span>
-      <a href="tel:112" class="bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1 shrink-0">
-        <span>🚨</span><span>112 পুলিশ</span>
-      </a>
-      <a href="tel:108" class="bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1 shrink-0 border border-emerald-500/40">
-        <span>🚑</span><span>108 অ্যাম্বুলেন্স</span>
-      </a>
-      <a href="tel:101" class="bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1 shrink-0 border border-emerald-500/40">
-        <span>🚒</span><span>101 দমকল</span>
-      </a>
-      <a href="tel:1930" class="bg-emerald-800 hover:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1 shrink-0 border border-emerald-500/40">
-        <span>🛡️</span><span>1930 সাইবার</span>
-      </a>
+    <div class="mt-3 bg-[#074229] rounded-2xl px-2.5 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <span class="text-[11px] font-semibold text-emerald-200 shrink-0">জরুরি SOS:</span>
+      <a href="tel:112" class="bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0">🚨 112 পুলিশ</a>
+      <a href="tel:108" class="bg-emerald-800 text-white text-[11px] px-2.5 py-1 rounded-full shrink-0">🚑 108 অ্যাম্বুলেন্স</a>
+      <a href="tel:101" class="bg-emerald-800 text-white text-[11px] px-2.5 py-1 rounded-full shrink-0">🚒 101 দমকল</a>
+      <a href="tel:1930" class="bg-emerald-800 text-white text-[11px] px-2.5 py-1 rounded-full shrink-0">🛡️ 1930 সাইবার</a>
     </div>
   </header>
 
-  <!-- MAIN CONTENT CONTAINER -->
   <main class="px-3.5 pt-3 space-y-3">
 
-    <!-- ==================== TAB 1: HOME / SERVICES & WORKERS ==================== -->
+    <!-- TAB 1: HOME -->
     <section id="tab-home" class="space-y-3">
-
-      <!-- SEPARATE LIFETIME SUBSCRIPTION CARD (₹75) -->
-      <div id="subBannerCard" class="bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-100 border border-amber-300 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2.5">
-        <div class="flex items-start gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-lg shrink-0 shadow">👑</div>
-          <div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h3 class="text-xs font-bold text-amber-950" id="subBannerTitle">লাইফটাইম মেম্বার সাবস্ক্রিপশন (মাত্র ₹75)</h3>
-              <span id="subStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">১ বার পেমেন্ট • সারাজীবন</span>
-            </div>
-            <p class="text-[11px] text-amber-800 mt-0.5 leading-snug" id="subBannerDesc">
-              একবার ₹75 দিয়ে সারাজীবন আনলিমিটেড পোস্ট ও মেম্বার ব্যাজ পান। <b>(নম্বর আনলক করতে ডিল হলে ₹29 আলাদা দিতে হবে)</b>
-            </p>
-          </div>
+      <!-- LIFETIME SUBSCRIPTION ₹75 -->
+      <div class="bg-gradient-to-r from-amber-50 to-amber-100 border border-amber-300 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-xs font-bold text-amber-950" id="subTitle">লাইফটাইম মেম্বার সাবস্ক্রিপশন (মাত্র ₹75)</h3>
+          <p class="text-[11px] text-amber-800 mt-0.5 leading-snug" id="subDesc">
+            ১ বার ₹75 দিলে সারাজীবন আনলিমিটেড পোস্ট ও মেম্বার ব্যাজ পাবেন। <b>(নম্বর আনলক করতে ডিল হলে ₹29 আলাদা দিতে হবে)</b>
+          </p>
         </div>
-        <button onclick="openSubscriptionModal()" id="subBannerBtn" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl whitespace-nowrap shrink-0 shadow active:scale-95">
-          সাবস্ক্রাইব ₹75
-        </button>
+        <button onclick="openSubModal()" id="subBtn" class="bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">সাবস্ক্রাইব ₹75</button>
       </div>
 
-      <!-- NEAR FIRST + GPS LOCATION BAR -->
+      <!-- NEAR FIRST GPS BAR -->
       <div class="bg-white border border-emerald-100 rounded-2xl p-2.5 shadow-sm flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-8 h-8 rounded-xl bg-emerald-50 text-[#0b5d3b] flex items-center justify-center shrink-0 text-base">📍</span>
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-gray-800 truncate" id="gpsStatusLabel">কাছের পোস্ট আগে দেখানো হচ্ছে (Near First)</p>
-            <p class="text-[10px] text-gray-500 truncate" id="gpsCoordText">সঠিক দূরত্ব দেখতে লোকেশন অন করুন</p>
-          </div>
+        <div>
+          <p class="text-xs font-bold text-gray-800" id="gpsTitle">📍 কাছের পোস্ট আগে (Near First)</p>
+          <p class="text-[10px] text-gray-500" id="gpsSub">সঠিক দূরত্ব দেখতে লোকেশন অন করুন</p>
         </div>
-        <button onclick="detectUserLocation(true)" class="bg-[#0b5d3b] text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl whitespace-nowrap shrink-0 active:scale-95">
-          📡 লোকেশন ধরুন
-        </button>
+        <button onclick="getGPS(true)" class="brand-green text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl shrink-0">📡 লোকেশন ধরুন</button>
       </div>
 
-      <!-- SMART SEARCH BOX & ALL-INDIA STATE FILTER -->
-      <div class="space-y-2">
-        <div class="flex items-center gap-2">
-          <div class="relative flex-1">
-            <input
-              type="text"
-              id="homeSearchInput"
-              oninput="renderHomeList()"
-              placeholder="দোকান, কোম্পানি, কারখানা, ড্রাইভার, মিস্ত্রি, পিন কোড..."
-              class="w-full bg-white border border-gray-200 focus:border-[#0b5d3b] rounded-2xl pl-9 pr-16 py-2.5 text-xs outline-none shadow-sm"
-            />
-            <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
-            <div class="absolute right-2 top-1.5 flex items-center gap-1">
-              <button onclick="clearSearch('homeSearchInput')" id="clearHomeSearchBtn" class="hidden text-gray-400 hover:text-gray-600 text-xs px-1">✕</button>
-              <button onclick="startVoiceSearch('homeSearchInput')" title="ভয়েস সার্চ" class="w-7 h-7 rounded-full bg-emerald-50 text-[#0b5d3b] flex items-center justify-center text-xs active:scale-90">🎤</button>
-            </div>
-          </div>
-
-          <select id="homeStateFilter" onchange="syncStateFilter(this.value)" class="bg-white border border-gray-200 rounded-2xl px-2.5 py-2.5 text-xs font-semibold text-gray-700 outline-none shadow-sm max-w-[118px]">
-            <option value="ALL">🇮🇳 সব রাজ্য</option>
-          </select>
-        </div>
-
-        <!-- QUICK SEARCH SUGGESTION CHIPS -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button onclick="quickSearch('দোকান')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🏪 দোকান স্টাফ</button>
-          <button onclick="quickSearch('কোম্পানি')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🏢 কোম্পানি</button>
-          <button onclick="quickSearch('কারখানা')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🏭 কারখানা</button>
-          <button onclick="quickSearch('ড্রাইভার')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🚗 ড্রাইভার</button>
-          <button onclick="quickSearch('রাজমিস্ত্রি')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">🧱 রাজমিস্ত্রি</button>
-          <button onclick="quickSearch('ইলেকট্রিশিয়ান')" class="text-[11px] bg-white border border-gray-200 px-2.5 py-1 rounded-full whitespace-nowrap text-gray-700 hover:border-[#0b5d3b]">⚡ ইলেকট্রিশিয়ান</button>
-        </div>
+      <!-- SEARCH & STATE -->
+      <div class="flex gap-2">
+        <input type="text" id="homeSearch" oninput="renderLists()" placeholder="🔍 দোকান, কোম্পানি, কারখানা, ড্রাইভার, মিস্ত্রি, পিন..." class="flex-1 bg-white border border-gray-200 rounded-2xl px-3.5 py-2.5 text-xs outline-none shadow-sm" />
+        <select id="homeState" onchange="syncState(this.value)" class="bg-white border border-gray-200 rounded-2xl px-2 py-2.5 text-xs font-semibold max-w-[115px]"></select>
       </div>
 
-      <!-- CATEGORY FILTER PILLS -->
-      <div id="categoryFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+      <!-- QUICK CHIPS -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="setQuick('')" class="text-[11px] bg-[#0b5d3b] text-white font-bold px-3 py-1.5 rounded-full shrink-0">সব সেবা</button>
+        <button onclick="setQuick('দোকান')" class="text-[11px] bg-white border px-3 py-1.5 rounded-full shrink-0">🏪 দোকান স্টাফ</button>
+        <button onclick="setQuick('কোম্পানি')" class="text-[11px] bg-white border px-3 py-1.5 rounded-full shrink-0">🏢 কোম্পানি</button>
+        <button onclick="setQuick('কারখানা')" class="text-[11px] bg-white border px-3 py-1.5 rounded-full shrink-0">🏭 কারখানা</button>
+        <button onclick="setQuick('ড্রাইভার')" class="text-[11px] bg-white border px-3 py-1.5 rounded-full shrink-0">🚗 ড্রাইভার</button>
+        <button onclick="setQuick('রাজমিস্ত্রি')" class="text-[11px] bg-white border px-3 py-1.5 rounded-full shrink-0">🧱 রাজমিস্ত্রি</button>
+        <button onclick="setQuick('ইলেকট্রিশিয়ান')" class="text-[11px] bg-white border px-3 py-1.5 rounded-full shrink-0">⚡ ইলেকট্রিশিয়ান</button>
+      </div>
 
-      <!-- PROMO BANNER TO JOBS MARKET -->
-      <div class="bg-white border border-gray-200/80 rounded-2xl p-3 shadow-sm flex items-center justify-between gap-2">
+      <div class="bg-white border rounded-2xl p-3 flex items-center justify-between">
         <div>
           <p class="text-xs font-bold text-gray-800">ফ্রি পোস্ট ও দরদাম • ডিল হলে নম্বর আনলক</p>
-          <p class="text-[11px] text-gray-500 mt-0.5">দোকান, কোম্পানি, কারখানা বা মিস্ত্রির সাথে কথা বলুন</p>
+          <p class="text-[11px] text-gray-500">দোকান, কোম্পানি, কারখানা বা মিস্ত্রির সাথে কথা বলুন</p>
         </div>
-        <button onclick="switchTab('jobs')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl whitespace-nowrap shadow-sm active:scale-95">
-          কাজের বাজার →
-        </button>
+        <button onclick="showTab('jobs')" class="bg-amber-500 text-white text-xs font-bold px-3 py-2 rounded-xl shrink-0">কাজের বাজার →</button>
       </div>
 
-      <!-- RESULTS COUNT -->
-      <div class="flex items-center justify-between px-1">
-        <span class="text-xs font-bold text-gray-700" id="homeResultCount">মোট পোস্ট দেখানো হচ্ছে</span>
-        <span class="text-[11px] text-[#0b5d3b] font-semibold">📍 কাছের পোস্ট সবার আগে</span>
+      <div class="flex justify-between text-xs px-1">
+        <span class="font-bold text-gray-700" id="homeCount">মোট পোস্ট</span>
+        <span class="text-[#0b5d3b] font-semibold">📍 কাছের পোস্ট সবার আগে</span>
       </div>
 
-      <!-- LISTINGS CONTAINER -->
-      <div id="homeListingsContainer" class="space-y-3"></div>
+      <div id="homeCards" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== TAB 2: JOBS & HIRING MARKET ==================== -->
+    <!-- TAB 2: JOBS -->
     <section id="tab-jobs" class="hidden space-y-3">
-      <div class="bg-gradient-to-r from-[#0b5d3b] to-[#137a4f] text-white rounded-2xl p-3.5 shadow">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-bold">কাজের ও নিয়োগ বাজার (All India)</h2>
-            <p class="text-[11px] text-emerald-100 mt-0.5">দোকান, কোম্পানি, কারখানা, ড্রাইভার ও সব কাজের নিয়োগ</p>
-          </div>
-          <button onclick="switchTab('post')" class="bg-amber-400 text-emerald-950 text-xs font-bold px-3 py-2 rounded-xl shadow active:scale-95">
-            + ফ্রি পোস্ট
-          </button>
+      <div class="brand-green text-white rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold">কাজের ও নিয়োগ বাজার (All India)</h2>
+          <p class="text-[11px] text-emerald-100">দোকান, কোম্পানি, কারখানা, ড্রাইভার ও সব কাজের নিয়োগ</p>
         </div>
+        <button onclick="showTab('post')" class="bg-amber-400 text-emerald-950 text-xs font-bold px-3 py-2 rounded-xl">+ ফ্রি পোস্ট</button>
       </div>
-
-      <!-- SEARCH & STATE FILTER FOR JOBS -->
-      <div class="flex items-center gap-2">
-        <div class="relative flex-1">
-          <input
-            type="text"
-            id="jobSearchInput"
-            oninput="renderJobsList()"
-            placeholder="কাজ, দোকান, কারখানা, ড্রাইভার, পিন কোড খুঁজুন..."
-            class="w-full bg-white border border-gray-200 focus:border-[#0b5d3b] rounded-2xl pl-9 pr-8 py-2.5 text-xs outline-none shadow-sm"
-          />
-          <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
-          <button onclick="clearSearch('jobSearchInput')" id="clearJobSearchBtn" class="hidden absolute right-2.5 top-2.5 text-gray-400 text-xs">✕</button>
-        </div>
-        <select id="jobStateFilter" onchange="syncStateFilter(this.value)" class="bg-white border border-gray-200 rounded-2xl px-2.5 py-2.5 text-xs font-semibold text-gray-700 outline-none shadow-sm max-w-[118px]">
-          <option value="ALL">🇮🇳 সব রাজ্য</option>
-        </select>
-      </div>
-
-      <div class="flex items-center justify-between px-1">
-        <span class="text-xs font-bold text-gray-700" id="jobResultCount">নিয়োগ ও কাজের তালিকা</span>
-        <span class="text-[11px] text-[#0b5d3b] font-semibold">📍 Near First</span>
-      </div>
-
-      <div id="jobsListingsContainer" class="space-y-3"></div>
+      <input type="text" id="jobSearch" oninput="renderLists()" placeholder="🔍 কাজ, দোকান, কারখানা, পিন কোড খুঁজুন..." class="w-full bg-white border border-gray-200 rounded-2xl px-3.5 py-2.5 text-xs outline-none" />
+      <div id="jobCards" class="space-y-3"></div>
     </section>
 
-    <!-- ==================== TAB 3: POST / APPLY FORM ==================== -->
-    <section id="tab-post" class="hidden space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-3.5">
-        <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
-          <div>
-            <h2 class="text-base font-bold text-gray-800">নতুন পোস্ট / কাজের আবেদন করুন</h2>
-            <p class="text-[11px] text-gray-500">ভারতের যেকোনো প্রান্ত থেকে সম্পূর্ণ ফ্রি পোস্ট করুন</p>
-          </div>
-          <span id="postMemberTag" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-[#0b5d3b] border border-emerald-200">ফ্রি পোস্ট</span>
+    <!-- TAB 3: POST FORM -->
+    <section id="tab-post" class="hidden">
+      <form onsubmit="addPost(event)" class="bg-white rounded-2xl p-4 shadow-sm border space-y-3">
+        <h2 class="text-base font-bold text-gray-800 border-b pb-2">নতুন পোস্ট / কাজের আবেদন করুন</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setFormType('worker')" id="typeW" class="py-2 rounded-xl text-xs font-bold border-2 border-[#0b5d3b] bg-emerald-50 text-[#0b5d3b]">👷 কাজ করব / মিস্ত্রি</button>
+          <button type="button" onclick="setFormType('job')" id="typeJ" class="py-2 rounded-xl text-xs font-bold border bg-gray-50 text-gray-600">🏪 দোকান/কারখানায় লোক লাগবে</button>
         </div>
+        <input type="text" id="fName" required placeholder="আপনার নাম *" class="w-full border rounded-xl px-3 py-2.5 text-xs" />
+        <input type="text" id="fOrg" placeholder="দোকান / কোম্পানি / কারখানার নাম (যদি থাকে)" class="w-full border rounded-xl px-3 py-2.5 text-xs" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="fCat" class="border rounded-xl px-2.5 py-2.5 text-xs bg-white">
+            <option value="দোকান স্টাফ">🏪 দোকান স্টাফ</option>
+            <option value="কোম্পানি / অফিস">🏢 কোম্পানি / অফিস</option>
+            <option value="কারখানা / মিল">🏭 কারখানা / মিল</option>
+            <option value="ড্রাইভার">🚗 ড্রাইভার</option>
+            <option value="রাজমিস্ত্রি">🧱 রাজমিস্ত্রি</option>
+            <option value="ইলেকট্রিশিয়ান">⚡ ইলেকট্রিশিয়ান</option>
+            <option value="প্লাম্বার">🔧 প্লাম্বার</option>
+            <option value="হেল্পার / লেবার">💪 হেল্পার / লেবার</option>
+            <option value="অন্যান্য কাজ">✍️ অন্যান্য সব কাজ</option>
+          </select>
+          <div class="flex gap-1">
+            <input type="number" id="fRate" required placeholder="বেতন/মজুরি ₹" class="w-full border rounded-xl px-2.5 py-2.5 text-xs" />
+            <select id="fUnit" class="border rounded-xl px-1 text-xs bg-white">
+              <option value="/দিন">/দিন</option>
+              <option value="/মাস">/মাস</option>
+              <option value="/চুক্তি">/চুক্তি</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="fState" class="border rounded-xl px-2.5 py-2.5 text-xs bg-white"></select>
+          <input type="text" id="fPin" maxlength="6" required placeholder="৬ সংখ্যার PIN কোড *" class="border rounded-xl px-3 py-2.5 text-xs" />
+        </div>
+        <input type="text" id="fAddr" required placeholder="সম্পূর্ণ ঠিকানা (গ্রাম/পাড়া, শহর, জেলা) *" class="w-full border rounded-xl px-3 py-2.5 text-xs" />
+        <button type="button" onclick="getPostGPS()" id="postGpsBtn" class="w-full bg-emerald-50 border border-emerald-300 text-[#0b5d3b] font-bold py-2 rounded-xl text-xs">📍 বর্তমান লাইভ লোকেশন যুক্ত করুন</button>
+        <input type="tel" id="fPhone" maxlength="10" required placeholder="১০ সংখ্যার মোবাইল নম্বর (লুকানো থাকবে) *" class="w-full border rounded-xl px-3 py-2.5 text-xs" />
+        <textarea id="fDesc" rows="3" required placeholder="কাজের বিস্তারিত বিবরণ লিখুন... *" class="w-full border rounded-xl px-3 py-2 text-xs"></textarea>
+        <button type="submit" class="w-full brand-green text-white font-bold py-3 rounded-xl text-sm">✅ ফ্রি পোস্ট পাবলিশ করুন</button>
+      </form>
+    </section>
 
-        <!-- POST TYPE SELECTOR -->
+    <!-- TAB 4: ADMIN (UPI) -->
+    <section id="tab-admin" class="space-y-3">
+      <div id="adminLock" class="bg-white rounded-2xl p-5 border text-center space-y-3">
+        <div class="text-3xl">🔐</div>
+        <h2 class="text-base font-bold">Admin (UPI) সিকিউরিটি লক</h2>
+        <input type="password" id="pinInput" maxlength="4" placeholder="PIN (7365)" class="w-40 mx-auto text-center text-lg font-bold border-2 rounded-xl py-2" />
+        <button onclick="checkAdminPin()" class="w-full brand-green text-white font-bold py-2.5 rounded-xl text-xs">🔓 আনলক করুন</button>
+      </div>
+      <div id="adminPanel" class="hidden bg-white rounded-2xl p-4 border space-y-3">
+        <div class="flex justify-between items-center border-b pb-2">
+          <h2 class="text-sm font-bold">💳 Admin UPI ও পেমেন্ট সেটিংস</h2>
+          <button onclick="lockAdmin()" class="text-xs text-red-600 font-bold">🔒 লক</button>
+        </div>
+        <div class="bg-emerald-50 p-3 rounded-xl text-xs">
+          <p><b>প্রাপক:</b> <span id="admName">Golap Khan</span></p>
+          <p><b>UPI ID:</b> <span id="admUpi">7365859166-2@ybl</span></p>
+        </div>
+        <input type="text" id="inPayee" class="w-full border rounded-xl px-3 py-2 text-xs" placeholder="প্রাপকের নাম" />
+        <input type="text" id="inUpi" class="w-full border rounded-xl px-3 py-2 text-xs" placeholder="UPI ID" />
+        <div class="grid grid-cols-2 gap-2">
+          <input type="number" id="inDeal" class="border rounded-xl px-3 py-2 text-xs" placeholder="ডিল ফি ₹29" />
+          <input type="number" id="inSub" class="border rounded-xl px-3 py-2 text-xs" placeholder="সাবস্ক্রিপশন ₹75" />
+        </div>
+        <button onclick="saveAdmin()" class="w-full brand-green text-white font-bold py-2.5 rounded-xl text-xs">💾 সেটিংস সেভ করুন</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM 4-TAB NAVIGATION -->
+  <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t px-2 py-2 flex justify-around z-30 shadow-lg">
+    <button onclick="showTab('home')" id="nav-home" class="flex flex-col items-center text-[#0b5d3b] font-bold">
+      <span class="text-lg">🏠</span><span class="text-[11px]">হোম / মিস্ত্রি</span>
+    </button>
+    <button onclick="showTab('jobs')" id="nav-jobs" class="flex flex-col items-center text-gray-500">
+      <span class="text-lg">💼</span><span class="text-[11px]">কাজের বাজার</span>
+    </button>
+    <button onclick="showTab('post')" id="nav-post" class="flex flex-col items-center text-gray-500">
+      <span class="text-lg">➕</span><span class="text-[11px]">পোস্ট / আবেদন</span>
+    </button>
+    <button onclick="showTab('admin')" id="nav-admin" class="flex flex-col items-center text-gray-500">
+      <span class="text-lg">🛡️</span><span class="text-[11px]">Admin (UPI)</span>
+    </button>
+  </nav>
+
+  <!-- CHAT MODAL -->
+  <div id="chatModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="brand-green text-white p-3.5 flex justify-between items-center">
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">আপনি কী পোস্ট করতে চান?</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setPostType('worker')" id="btnTypeWorker" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-[#0b5d3b] bg-emerald-50 text-[#0b5d3b]">
-              👷 আমি কাজ করতে চাই / মিস্ত্রি / ড্রাইভার
-            </button>
-            <button type="button" onclick="setPostType('job')" id="btnTypeJob" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-gray-200 bg-gray-50 text-gray-600">
-              🏪 দোকান / কোম্পানি / কারখানায় লোক লাগবে
-            </button>
+          <h3 class="text-sm font-bold" id="chatTitle">কথা বলুন / দরদাম</h3>
+          <p class="text-[11px] text-emerald-100" id="chatSub">ডিল কনফার্ম হলে নম্বর আনলক করুন</p>
+        </div>
+        <button onclick="closeChat()" class="w-8 h-8 rounded-full bg-white/20 font-bold">✕</button>
+      </div>
+      <div id="chatDealBar" class="bg-amber-50 border-b border-amber-200 px-3 py-2 flex justify-between items-center"></div>
+      <div id="chatBox" class="p-3 space-y-2 overflow-y-auto flex-1 bg-[#f3f6f4] min-h-[200px]"></div>
+      <form onsubmit="sendMsg(event)" class="p-2.5 bg-white border-t flex gap-2">
+        <input type="text" id="chatMsgInput" placeholder="দরদাম বা মেসেজ লিখুন..." class="flex-1 bg-gray-100 rounded-full px-4 py-2 text-xs outline-none" />
+        <button type="submit" class="brand-green text-white px-4 py-2 rounded-full text-xs font-bold">পাঠান</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- UPI PAYMENT MODAL -->
+  <div id="payModal" class="fixed inset-0 bg-black/65 z-50 hidden flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl">
+      <div class="brand-green text-white p-4 flex justify-between items-center">
+        <h3 class="text-sm font-bold" id="payTitle">UPI পেমেন্ট</h3>
+        <button onclick="closePay()" class="w-7 h-7 rounded-full bg-white/20 font-bold">✕</button>
+      </div>
+      <div class="p-4 text-center space-y-3">
+        <p class="text-xs text-gray-600" id="payNote"></p>
+        <div class="bg-gray-50 border-2 border-dashed border-emerald-300 rounded-2xl p-3 inline-block">
+          <img id="qrImg" src="" alt="QR" class="w-40 h-40 mx-auto bg-white p-1" />
+          <p class="text-xs font-bold mt-2" id="qrName">Golap Khan</p>
+          <p class="text-[11px] font-mono text-[#0b5d3b]" id="qrUpi">7365859166-2@ybl</p>
+          <p class="text-lg font-extrabold text-emerald-900">₹<span id="qrAmt">29</span></p>
+        </div>
+        <a id="upiDeepLink" href="#" class="block w-full bg-[#5f259f] text-white font-bold py-2.5 rounded-xl text-xs">📲 PhonePe / GPay অ্যাপ খুলুন</a>
+        <div class="text-left bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+          <label class="block text-[11px] font-bold text-amber-950">১২-সংখ্যার UPI UTR নম্বর দিন *</label>
+          <input type="text" id="utrBox" maxlength="12" inputmode="numeric" placeholder="যেমন: 634512894510" class="w-full bg-white border rounded-xl px-3 py-2 text-xs font-mono" />
+          <p id="utrErr" class="text-[11px] text-red-600 font-bold hidden"></p>
+          <button onclick="confirmUtr()" class="w-full brand-green text-white font-bold py-2.5 rounded-xl text-xs">✅ ভেরিফাই ও কনফার্ম করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STATES = ["West Bengal","Kerala","Maharashtra","Delhi","Karnataka","Tamil Nadu","Uttar Pradesh","Bihar","Assam","Odisha","Jharkhand","Gujarat","Rajasthan","Punjab","Haryana","Madhya Pradesh","Telangana","Andhra Pradesh","Chhattisgarh","Uttarakhand","Himachal Pradesh","Tripura","Meghalaya","Manipur","Nagaland","Mizoram","Arunachal Pradesh","Sikkim","Goa"];
+
+    let cfg = JSON.parse(localStorage.getItem("es_cfg3")) || {
+      payee: "Golap Khan", upi: "7365859166-2@ybl", dealFee: 29, subFee: 75, pin: "7365"
+    };
+
+    let posts = JSON.parse(localStorage.getItem("es_posts3")) || [
+      { id: "p1", type: "worker", name: "সুব্রত মণ্ডল (Rajmistry)", org: "", cat: "রাজমিস্ত্রি", rate: 700, unit: "/দিন", state: "West Bengal", pin: "741249", addr: "পানপুর বাজার পাড়া, হরিণঘাটা, নদীয়া", lat: 22.9562, lng: 88.5671, phone: "9832411245", desc: "পাকা ইটের গাঁথনি, ছাদ ঢালাই, প্লাস্টার ও বাথরুম টাইলস বসানোর অভিজ্ঞ মিস্ত্রি।" },
+      { id: "p2", type: "job", name: "রহিম শেখ (মালিক)", org: "নিউ স্টার গার্মেন্টস কারখানা", cat: "কারখানা / মিল", rate: 14500, unit: "/মাস", state: "West Bengal", pin: "741222", addr: "চাকদহ স্টেশন রোড, নদীয়া", lat: 23.0768, lng: 88.5205, phone: "9733189042", desc: "গার্মেন্টস কারখানায় প্যাকিং ও মেশিন হেল্পার পদে ৮ জন কর্মী প্রয়োজন।" },
+      { id: "p3", type: "job", name: "অমিত সাহা", org: "সাহা ইলেকট্রনিক্স দোকান", cat: "দোকান স্টাফ", rate: 11000, unit: "/মাস", state: "West Bengal", pin: "741235", addr: "কল্যাণী মেইন মার্কেট, নদীয়া", lat: 22.9751, lng: 88.4345, phone: "9002456718", desc: "দোকানে কাস্টমার সামলানো ও বিলিংয়ের জন্য ২ জন সৎ সেলস স্টাফ লাগবে।" },
+      { id: "p4", type: "worker", name: "ফারুক আহমেদ", org: "প্রাইভেট ও কমার্শিয়াল ড্রাইভার", cat: "ড্রাইভার", rate: 850, unit: "/দিন", state: "Kerala", pin: "673001", addr: "কোঝিকোড় (Calicut), কেরালা", lat: 11.2588, lng: 75.7804, phone: "9447123490", desc: "গাড়ি চালানোর ৮ বছরের অভিজ্ঞতা আছে। কোম্পানি বা পার্সোনাল গাড়ির জন্য যোগাযোগ করুন।" }
+    ];
+
+    let unlocked = JSON.parse(localStorage.getItem("es_unlk3")) || [];
+    let isSubActive = localStorage.getItem("es_sub3") === "true";
+    let usedUtrs = JSON.parse(localStorage.getItem("es_utrs3")) || [];
+    let chats = JSON.parse(localStorage.getItem("es_chats3")) || {};
+    let uLoc = { lat: 22.9562, lng: 88.5671 };
+    let postLoc = { lat: null, lng: null };
+    let selState = "ALL";
+    let formType = "worker";
+    let activeChatId = null;
+    let payCtx = null;
+
+    function init() {
+      ["headerState", "homeState", "fState"].forEach(id => {
+        const el = document.getElementById(id);
+        const first = id === "fState" ? "" : `<option value="ALL">🇮🇳 সব রাজ্য</option>`;
+        el.innerHTML = first + STATES.map(s => `<option value="${s}">${s}</option>`).join("");
+      });
+      updateSubBanner();
+      getGPS(false);
+      renderLists();
+    }
+
+    function syncState(v) {
+      selState = v;
+      document.getElementById("headerState").value = v;
+      document.getElementById("homeState").value = v;
+      renderLists();
+    }
+
+    function setQuick(txt) {
+      document.getElementById("homeSearch").value = txt;
+      renderLists();
+    }
+
+    function distKm(lat1, lon1, lat2, lon2) {
+      if (!lat1 || !lat2) return 9999;
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getGPS(alertUser) {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(p => {
+        uLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
+        document.getElementById("gpsTitle").textContent = "✅ কাছের পোস্ট সবার আগে (Near First)";
+        document.getElementById("gpsSub").textContent = `GPS: ${uLoc.lat.toFixed(4)}, ${uLoc.lng.toFixed(4)}`;
+        renderLists();
+      }, () => { if (alertUser) alert("ফোনের Location অন করুন"); });
+    }
+
+    function getPostGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(p => {
+        postLoc = { lat: p.coords.latitude, lng: p.coords.longitude };
+        document.getElementById("postGpsBtn").textContent = "✅ লাইভ GPS লোকেশন যুক্ত হয়েছে!";
+      });
+    }
+
+    function cardHTML(p) {
+      const open = unlocked.includes(p.id);
+      const km = distKm(uLoc.lat, uLoc.lng, p.lat, p.lng);
+      const distTxt = km < 1 ? `📍 সবচেয়ে কাছে (${Math.round(km*1000)} মিটার)` : (km < 50 ? `📍 ${km.toFixed(1)} কিমি দূরে` : `📍 ${p.state}`);
+      const mapUrl = `https://www.google.com/maps?q=${p.lat || 22.95},${p.lng || 88.56}`;
+      const masked = p.phone.slice(0,4) + "X-XXX" + p.phone.slice(-2);
+
+      return `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#0b5d3b] border border-emerald-200">${distTxt}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${p.type==='job'?'bg-amber-100 text-amber-900':'bg-emerald-100 text-emerald-900'}">${p.type==='job'?'📢 নিয়োগ':'👷 কর্মী'}</span>
+          </div>
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-gray-900">${p.name}</h3>
+              ${p.org ? `<p class="text-xs font-bold text-[#0b5d3b]">🏪 ${p.org}</p>` : ""}
+              <span class="inline-block mt-1 text-[11px] bg-emerald-50 text-[#0b5d3b] font-semibold px-2 py-0.5 rounded">${p.cat}</span>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 text-[#0b5d3b] font-bold text-xs px-2.5 py-1.5 rounded-xl shrink-0">₹${p.rate}${p.unit}</div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-2 flex justify-between items-center gap-2 text-[11px]">
+            <span>📍 ${p.addr}, ${p.state} - <b>${p.pin}</b></span>
+            <a href="${mapUrl}" target="_blank" class="text-[#0b5d3b] font-bold underline shrink-0">ম্যাপ ↗</a>
+          </div>
+          ${open
+            ? `<div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2 flex justify-between items-center">
+                 <span class="text-xs font-extrabold text-emerald-950">📞 +91 ${p.phone}</span>
+                 <a href="tel:${p.phone}" class="brand-green text-white text-xs font-bold px-3 py-1.5 rounded-xl">কল করুন</a>
+               </div>`
+            : `<p class="text-xs font-semibold text-gray-700">মোবাইল: <span class="font-mono font-bold">${masked}</span> <span class="text-amber-700">(ডিল হলে আনলক)</span></p>`
+          }
+          <p class="text-xs text-gray-600">${p.desc}</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="openChat('${p.id}')" class="brand-green text-white font-bold py-2.5 rounded-xl text-xs">💬 কথা বলুন / দরদাম</button>
+            ${open
+              ? `<a href="tel:${p.phone}" class="bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs text-center">📞 সরাসরি কল</a>`
+              : `<button onclick="openDealPay('${p.id}')" class="bg-amber-50 border border-amber-400 text-amber-950 font-bold py-2.5 rounded-xl text-xs">🤝 Deal Confirm (₹${cfg.dealFee})</button>`
+            }
           </div>
         </div>
+      `;
+    }
 
-        <form id="newPostForm" onsubmit="submitNewPost(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">আপনার নাম / দায়িত্বপ্রাপ্ত ব্যক্তির নাম *</label>
-            <input type="text" id="postName" required placeholder="যেমন: সুব্রত মণ্ডল / গোলাপ খান" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
-          </div>
+    function renderLists() {
+      const hq = document.getElementById("homeSearch").value.toLowerCase();
+      const jq = document.getElementById("jobSearch").value.toLowerCase();
 
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">দোকান / কোম্পানি / কারখানার নাম (যদি থাকে)</label>
-            <input type="text" id="postOrgName" placeholder="যেমন: মা তারা হার্ডওয়্যার / ABC গার্মেন্টস কারখানা" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
-          </div>
+      const sortNear = arr => arr.map(p => ({ ...p, d: distKm(uLoc.lat, uLoc.lng, p.lat, p.lng) })).sort((a, b) => a.d - b.d);
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">কাজের ধরন (Category) *</label>
-              <select id="postCategory" onchange="toggleCustomCategoryField(this.value)" class="w-full border border-gray-300 rounded-xl px-2.5 py-2.5 text-xs outline-none focus:border-[#0b5d3b] bg-white">
-                <option value="দোকান স্টাফ">🏪 দোকান / শো-রুম স্টাফ</option>
-                <option value="কোম্পানি / অফিস">🏢 কোম্পানি / অফিস স্টাফ</option>
-                <option value="কারখানা / মিল">🏭 কারখানা / মিল / গোডাউন</option>
-                <option value="ড্রাইভার">🚗 ড্রাইভার (গাড়ি/ট্রাক/অটো)</option>
-                <option value="রাজমিস্ত্রি">🧱 রাজমিস্ত্রি (Mason)</option>
-                <option value="ইলেকট্রিশিয়ান">⚡ ইলেকট্রিশিয়ান</option>
-                <option value="প্লাম্বার">🔧 প্লাম্বার (কলমিস্ত্রি)</option>
-                <option value="রঙ ও পুট্টি">🎨 রঙ ও পুট্টি মিস্ত্রি</option>
-                <option value="কাঠমিস্ত্রি">🪚 কাঠমিস্ত্রি (Carpenter)</option>
-                <option value="টাইলস ও মার্বেল">📐 টাইলস ও মার্বেল মিস্ত্রি</option>
-                <option value="ওয়েল্ডিং / গ্রিল">🔥 ওয়েল্ডিং ও গ্রিল মিস্ত্রি</option>
-                <option value="এসি ও ফ্রিজ">❄️ এসি ও ফ্রিজ মেকানিক</option>
-                <option value="গাড়ি মেকানিক">🔩 গাড়ি ও বাইক মেকানিক</option>
-                <option value="ডেলিভারি বয়">📦 ডেলিভারি পার্টনার</option>
-                <option value="হেল্পার / লেবার">💪 হেল্পার / জোগাড়ে / লেবার</option>
-                <option value="রাঁধুনি / ক্যাটারিং">🍳 রাঁধুনি ও ক্যাটারিং</option>
-                <option value="সিকিউরিটি গার্ড">🛡️ সিকিউরিটি গার্ড</option>
-                <option value="চাষবাস / কৃষি">🌾 চাষবাস ও কৃষি কাজ</option>
-                <option value="ডাক্তার / নার্স">🩺 ডাক্তার / নার্স / আয়া</option>
-                <option value="টিউশন / শিক্ষক">📚 গৃহশিক্ষক / টিউশন</option>
-                <option value="CUSTOM">✍️ অন্যান্য কাজ (নিজে লিখুন)</option>
-              </select>
-            </div>
+      const hList = sortNear(posts.filter(p =>
+        (selState === "ALL" || p.state === selState) &&
+        (`${p.name} ${p.org} ${p.cat} ${p.addr} ${p.pin} ${p.desc}`.toLowerCase().includes(hq))
+      ));
+      document.getElementById("homeCount").textContent = `মোট ${hList.length}টি পোস্ট`;
+      document.getElementById("homeCards").innerHTML = hList.map(cardHTML).join("");
 
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">মজুরি / বেতন (₹) *</label>
-              <div class="flex gap-1">
-                <input type="number" id="postRate" required placeholder="700" class="w-full border border-gray-300 rounded-xl px-2.5 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
-                <select id="postRateUnit" class="border border-gray-300 rounded-xl px-1.5 py-2.5 text-[11px] bg-white outline-none">
-                  <option value="/দিন">/দিন</option>
-                  <option value="/মাস">/মাস</option>
-                  <option value="/চুক্তি">/চুক্তি</option>
-                  <option value="/ট্রিপ">/ট্রিপ</option>
-                </select>
-              </div>
-            </div>
-          </div>
+      const jList = sortNear(posts.filter(p =>
+        p.type === "job" && (`${p.name} ${p.org} ${p.cat} ${p.addr} ${p.pin} ${p.desc}`.toLowerCase().includes(jq))
+      ));
+      document.getElementById("jobCards").innerHTML = jList.map(cardHTML).join("");
+    }
 
-          <div id="customCategoryBox" class="hidden">
-            <label class="block text-xs font-semibold text-gray-700 mb-1">কাজের নাম লিখুন *</label>
-            <input type="text" id="postCustomCategory" placeholder="যেমন: দর্জি / বিউটিশিয়ান / মোবাইল রিপেয়ারিং" class="w-full border border-amber-400 bg-amber-50/40 rounded-xl px-3 py-2.5 text-xs outline-none" />
-          </div>
+    function setFormType(t) {
+      formType = t;
+      document.getElementById("typeW").className = t==='worker' ? "py-2 rounded-xl text-xs font-bold border-2 border-[#0b5d3b] bg-emerald-50 text-[#0b5d3b]" : "py-2 rounded-xl text-xs font-bold border bg-gray-50 text-gray-600";
+      document.getElementById("typeJ").className = t==='job' ? "py-2 rounded-xl text-xs font-bold border-2 border-[#0b5d3b] bg-emerald-50 text-[#0b5d3b]" : "py-2 rounded-xl text-xs font-bold border bg-gray-50 text-gray-600";
+    }
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">রাজ্য (State) *</label>
-              <select id="postState" class="w-full border border-gray-300 rounded-xl px-2.5 py-2.5 text-xs bg-white outline-none focus:border-[#0b5d3b]"></select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">৬ সংখ্যার PIN কোড *</label>
-              <input type="text" id="postPincode" maxlength="6" pattern="[0-9]{6}" required placeholder="741249" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
-            </div>
-          </div>
+    function addPost(e) {
+      e.preventDefault();
+      posts.unshift({
+        id: "p" + Date.now(), type: formType,
+        name: document.getElementById("fName").value,
+        org: document.getElementById("fOrg").value,
+        cat: document.getElementById("fCat").value,
+        rate: document.getElementById("fRate").value,
+        unit: document.getElementById("fUnit").value,
+        state: document.getElementById("fState").value,
+        pin: document.getElementById("fPin").value,
+        addr: document.getElementById("fAddr").value,
+        lat: postLoc.lat || uLoc.lat, lng: postLoc.lng || uLoc.lng,
+        phone: document.getElementById("fPhone").value,
+        desc: document.getElementById("fDesc").value
+      });
+      localStorage.setItem("es_posts3", JSON.stringify(posts));
+      e.target.reset();
+      renderLists();
+      showTab(formType === "job" ? "jobs" : "home");
+    }
 
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">সম্পূর্ণ ঠিকানা (গ্রাম/পাড়া, শহর, জেলা) *</label>
-            <input type="text" id="postAddress" required placeholder="যেমন: পানপুর, মোল্লাবেলিয়া, হরিণঘাটা, নদীয়া" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-[#0b5d3b]" />
-          </div>
+    function openChat(id) {
+      activeChatId = id;
+      const p = posts.find(x => x.id === id);
+      document.getElementById("chatTitle").textContent = p.name;
+      document.getElementById("chatSub").textContent = `${p.cat} • ${p.addr}`;
+      const open = unlocked.includes(id);
+      document.getElementById("chatDealBar").innerHTML = open
+        ? `<span class="text-xs font-bold text-emerald-900">📞 +91 ${p.phone}</span><a href="tel:${p.phone}" class="brand-green text-white text-xs font-bold px-3 py-1 rounded-lg">কল করুন</a>`
+        : `<span class="text-[11px] text-amber-950 font-semibold">ডিল হলে নম্বর আনলক করুন:</span><button onclick="closeChat();openDealPay('${id}')" class="bg-amber-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">🤝 Deal Confirm (₹${cfg.dealFee})</button>`;
+      if (!chats[id]) chats[id] = [{ me: false, txt: `নমস্কার! আমি ${p.name}। কাজ ও রেট নিয়ে কথা বলুন। ডিল কনফার্ম হলে ₹${cfg.dealFee} দিয়ে আমার নম্বর আনলক করতে পারবেন।` }];
+      drawChat();
+      document.getElementById("chatModal").classList.remove("hidden");
+    }
+    function closeChat() { document.getElementById("chatModal").classList.add("hidden"); }
+    function drawChat() {
+      document.getElementById("chatBox").innerHTML = (chats[activeChatId] || []).map(m =>
+        `<div class="flex ${m.me?'justify-end':'justify-start'}"><div class="max-w-[80%] px-3 py-2 rounded-2xl text-xs ${m.me?'brand-green text-white':'bg-white border'}">${m.txt}</div></div>`
+      ).join("");
+    }
+    function sendMsg(e) {
+      e.preventDefault();
+      const inp = document.getElementById("chatMsgInput");
+      if (!inp.value.trim()) return;
+      chats[activeChatId].push({ me: true, txt: inp.value.trim() });
+      inp.value = "";
+      localStorage.setItem("es_chats3", JSON.stringify(chats));
+      drawChat();
+    }
 
-          <!-- GPS LIVE LOCATION CAPTUR
+    function openSubModal() {
+      if (isSubActive) { alert("👑 আপনার লাইফটাইম মেম্বার সাবস্ক্রিপশন ইতিমধ্যে চালু আছে!"); return; }
+      payCtx = { mode: "sub" };
+      showPay(cfg.subFee, "লাইফটাইম মেম্বার পাস (১ বার পেমেন্ট)", "একবার ₹" + cfg.subFee + " দিলে সারাজীবন VIP মেম্বার থাকবেন। (নম্বর আনলক করতে ডিল হলে ₹" + cfg.dealFee + " আলাদা লাগবে)");
+    }
+    function openDealPay(id) {
+      payCtx = { mode: "deal", id };
+      showPay(cfg.dealFee, "ডিল কনফার্ম নম্বর আনলক", "ডিল পাকা হলে ₹" + cfg.dealFee + " পেমেন্ট করে ১২-সংখ্যার UTR নম্বর দিন, সাথে সাথে নম্বর আনলক হবে।");
+    }
+    function showPay(amt, title, note) {
+      const link = `upi://pay?pa=${encodeURIComponent(cfg.upi)}&pn=${encodeURIComponent(cfg.payee)}&am=${amt}&cu=INR`;
+      document.getElementById("payTitle").textContent = title;
+      document.getElementById("payNote").textContent = note;
+      document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(link)}`;
+      document.getElementById("qrName").textContent = cfg.payee;
+      document.getElementById("qrUpi").textContent = cfg.upi;
+      document.getElementById("qrAmt").textContent = amt;
+      document.getElementById("upiDeepLink").href = link;
+      document.getElementById("utrBox").value = "";
+      document.getElementById("utrErr").classList.add("hidden");
+      document.getElementById("payModal").classList.remove("hidden");
+    }
+    function closePay() { document.getElementById("payModal").classList.add("hidden"); }
+
+    function confirmUtr() {
+      const utr = document.getElementById("utrBox").value.trim();
+      const err = document.getElementById("utrErr");
+      if (!/^\d{12}$/.test(utr) || /^(\d)\1{11}$/.test(utr) || usedUtrs.includes(utr)) {
+        err.textContent = "⚠️ সঠিক ও নতুন ১২-সংখ্যার UPI UTR নম্বর দিন!";
+        err.classList.remove("hidden");
+        return;
+      }
+      usedUtrs.push(utr);
+      localStorage.setItem("es_utrs3", JSON.stringify(usedUtrs));
+      if (payCtx.mode === "sub") {
+        isSubActive = true;
+        localStorage.setItem("es_sub3", "true");
+        updateSubBanner();
+        alert("🎉 সারাজীবনের জন্য লাইফটাইম সাবস্ক্রিপশন চালু হয়েছে!");
+      } else {
+        unlocked.push(payCtx.id);
+        localStorage.setItem("es_unlk3", JSON.stringify(unlocked));
+        renderLists();
+        alert("✅ ডিল কনফার্ম! মোবাইল নম্বর আনলক হয়েছে।");
+      }
+      closePay();
+    }
+
+    function updateSubBanner() {
+      if (isSubActive) {
+        document.getElementById("vipTopBtn").textContent = "👑 VIP মেম্বার";
+        document.getElementById("subTitle").textContent = "👑 আপনি সারাজীবনের VIP মেম্বার!";
+        document.getElementById("subBtn").textContent = "✅ অ্যাক্টিভ";
+      }
+    }
+
+    function checkAdminPin() {
+      if (document.getElementById("pinInput").value === cfg.pin) {
+        document.getElementById("adminLock").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+        document.getElementById("admName").textContent = cfg.payee;
+        document.getElementById("admUpi").textContent = cfg.upi;
+        document.getElementById("inPayee").value = cfg.payee;
+        document.getElementById("inUpi").value = cfg.upi;
+        document.getElementById("inDeal").value = cfg.dealFee;
+        document.getElementById("inSub").value = cfg.subFee;
+      } else alert("❌ ভুল PIN!");
+    }
+    function lockAdmin() {
+      document.getElementById("adminLock").classList.remove("hidden");
+      document.getElementById("adminPanel").classList.add("hidden");
+    }
+    function saveAdmin() {
+      cfg.payee = document.getElementById("inPayee").value;
+      cfg.upi = document.getElementById("inUpi").value;
+      cfg.dealFee = Number(document.getElementById("inDeal").value);
+      cfg.subFee = Number(document.getElementById("inSub").value);
+      localStorage.setItem("es_cfg3", JSON.stringify(cfg));
+      renderLists();
+      alert("✅ সেভ হয়েছে!");
+    }
+
+    function showTab(t) {
+      ["home","jobs","post","admin"].forEach(x => {
+        document.getElementById("tab-"+x).classList.toggle("hidden", x !== t);
+        document.getElementById("nav-"+x).className = x === t ? "flex flex-col items-center text-[#0b5d3b] font-bold" : "flex flex-col items-center text-gray-500";
+      });
+    }
+    function toggleLang() {
+      const b = document.getElementById("langBtn");
+      const en = b.textContent === "EN";
+      b.textContent = en ? "বাং" : "EN";
+      document.getElementById("appTitle").textContent = en ? "Elakar Seba" : "এলাকার সেবা";
+    }
+
+    init();
+  </script>
+</body>
+</html>
