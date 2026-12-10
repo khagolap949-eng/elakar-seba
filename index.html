@@ -101,10 +101,10 @@
         </div>
       </div>
 
-      <!-- ALL INDIA STATE & DISTRICT SELECTOR -->
+      <!-- 3-STEP LOCATION FILTER: STATE -> DISTRICT -> AREA/ELAKA -->
       <div class="bg-white border border-gray-200 rounded-2xl p-2.5 shadow-sm space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-[#0b5d3b]">🇮🇳 রাজ্য ও জেলা (State & District) বাছুন</span>
+          <span class="text-[11px] font-bold text-[#0b5d3b]">🇮🇳 রাজ্য ➔ জেলা ➔ এলাকার জায়গার নাম</span>
           <button onclick="getGPS(true)" class="text-[10px] bg-emerald-50 text-[#0b5d3b] border border-emerald-200 font-bold px-2 py-0.5 rounded-lg">📡 আমার GPS</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -113,7 +113,11 @@
             <option value="ALL">সব জেলা (All Districts)</option>
           </select>
         </div>
-        <input type="text" id="homeSearch" oninput="renderLists()" placeholder="🔍 দোকান, কোম্পানি, কারখানা, ড্রাইভার, মিস্ত্রি, পিন কোড..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs outline-none" />
+        <!-- 3RD DROPDOWN: AREA / ELAKA NAME -->
+        <select id="homeArea" onchange="onAreaChange(this.value)" class="w-full border border-emerald-300 rounded-xl px-2.5 py-2 text-xs font-bold bg-emerald-50/60 text-emerald-950 outline-none">
+          <option value="ALL">📍 সব এলাকা / জায়গার নাম (All Areas)</option>
+        </select>
+        <input type="text" id="homeSearch" oninput="renderLists()" placeholder="🔍 দোকান, কোম্পানি, কারখানা, ড্রাইভার, মিস্ত্রি, এলাকার নাম বা পিন..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs outline-none" />
       </div>
 
       <!-- QUICK CHIPS -->
@@ -144,7 +148,7 @@
         </div>
         <button onclick="showTab('post')" class="bg-amber-400 text-emerald-950 text-xs font-bold px-3 py-2 rounded-xl">+ ফ্রি পোস্ট</button>
       </div>
-      <input type="text" id="jobSearch" oninput="renderLists()" placeholder="🔍 কাজ, জেলা, দোকান, কারখানা, পিন কোড খুঁজুন..." class="w-full bg-white border border-gray-200 rounded-2xl px-3.5 py-2.5 text-xs outline-none" />
+      <input type="text" id="jobSearch" oninput="renderLists()" placeholder="🔍 কাজ, এলাকা, জেলা, দোকান, কারখানা, পিন কোড খুঁজুন..." class="w-full bg-white border border-gray-200 rounded-2xl px-3.5 py-2.5 text-xs outline-none" />
       <div id="jobCards" class="space-y-3"></div>
     </section>
 
@@ -186,9 +190,16 @@
           </div>
         </div>
 
+        <!-- STATE & DISTRICT -->
         <div class="grid grid-cols-2 gap-2">
           <select id="fState" onchange="populateFormDistricts(this.value)" class="border rounded-xl px-2.5 py-2.5 text-xs bg-white font-semibold"></select>
-          <select id="fDistrict" class="border rounded-xl px-2.5 py-2.5 text-xs bg-white font-semibold"></select>
+          <select id="fDistrict" onchange="populateFormAreas(this.value)" class="border rounded-xl px-2.5 py-2.5 text-xs bg-white font-semibold"></select>
+        </div>
+
+        <!-- AREA / ELAKA SELECT + CUSTOM INPUT -->
+        <div class="grid grid-cols-2 gap-2">
+          <select id="fAreaSelect" onchange="onFormAreaSelect(this.value)" class="border border-emerald-300 rounded-xl px-2.5 py-2.5 text-xs bg-emerald-50/50 font-semibold"></select>
+          <input type="text" id="fAreaCustom" required placeholder="এলাকার জায়গার নাম লিখুন *" class="border rounded-xl px-3 py-2.5 text-xs" />
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -288,7 +299,8 @@
             <input type="tel" id="regPhone" maxlength="10" inputmode="numeric" placeholder="১০ সংখ্যার মোবাইল নম্বর *" class="flex-1 border rounded-xl px-3 py-2.5 text-xs font-mono" />
           </div>
           <select id="regState" onchange="populateRegDistricts(this.value)" class="w-full border rounded-xl px-3 py-2.5 text-xs bg-white"></select>
-          <select id="regDistrict" class="w-full border rounded-xl px-3 py-2.5 text-xs bg-white"></select>
+          <select id="regDistrict" onchange="populateRegAreas(this.value)" class="w-full border rounded-xl px-3 py-2.5 text-xs bg-white"></select>
+          <input type="text" id="regArea" placeholder="আপনার এলাকার জায়গার নাম (যেমন: হরিণঘাটা, কল্যাণী...)" class="w-full border rounded-xl px-3 py-2.5 text-xs" />
           <button onclick="sendOtpCode()" class="w-full brand-green text-white font-bold py-2.5 rounded-xl text-xs">📩 OTP পাঠান</button>
         </div>
 
@@ -413,6 +425,25 @@
       "Sikkim": ["Gangtok","Namchi","Gyalshing","Mangan"],
       "Goa": ["North Goa","South Goa"]
     };
+
+    // DISTRICT-WISE ELAKA / TOWN / BLOCK NAMES
+    const DISTRICT_AREAS = {
+      "Nadia": ["Haringhata (হরিণঘাটা)","Panpur (পানপুর)","Kalyani (কল্যাণী)","Chakdaha (চাকদহ)","Ranaghat (রানাঘাট)","Krishnanagar (কৃষ্ণনগর)","Shantipur (শান্তিপুর)","Nabadwip (নবদ্বীপ)","Tehatta (তেহট্ট)","Karimpur (করিমপুর)","Gayeshpur (গয়েশপুর)","Birnagar (বীরনগর)","Taherpur (তাহেরপুর)","Dhubulia (ধুবুলিয়া)","Bethuadahari (বেথুয়াডহরী)","Plassey (পলাশী)","Birohi (বিরহী)","Jaguli (জাগুলি)","Madanpur (মদনপুর)"],
+      "North 24 Parganas": ["Barasat (বারাসাত)","Barrackpore (ব্যারাকপুর)","Habra (হাবড়া)","Ashoknagar (অশোকনগর)","Bongaon (বনগাঁ)","Basirhat (বসিরহাট)","Dum Dum (দমদম)","Salt Lake (সল্টলেক)","Rajarhat / New Town","Naihati (নৈহাটি)","Kanchrapara (কাঁচরাপাড়া)","Halisahar (হালিশহর)","Madhyamgram (মধ্যমগ্রাম)","Khardaha (খড়দহ)","Titagarh (টিটাগড়)","Baduria (বাদুড়িয়া)","Gobardanga (গোবরডাঙ্গা)","Deganga (দেগঙ্গা)"],
+      "South 24 Parganas": ["Baruipur (বারুইপুর)","Sonarpur (সোনারপুর)","Diamond Harbour (ডায়মন্ড হারবার)","Canning (ক্যানিং)","Kakdwip (কাকদ্বীপ)","Behala (বেহালা)","Jadavpur (যাদবপুর)","Budge Budge (বজবজ)","Amtala (আমতলা)","Joynagar (জয়নগর)","Bhangar (ভাঙড়)"],
+      "Kolkata": ["Esplanade / Dharmatala","Shyambazar (শ্যামবাজার)","Gariahat (গড়িয়াহাট)","Garia (গড়িয়া)","Tollygunge (টালিগঞ্জ)","Sealdah (শিয়ালদহ)","Park Street","Ultadanga (উল্টোডাঙা)","Kidderpore (খিদিরপুর)","Ballygunge (বালিগঞ্জ)","Lake Town"],
+      "Howrah": ["Howrah Maidan","Bally (বালি)","Liluah (লিলুয়া)","Shibpur (শিবপুর)","Uluberia (উলুবেড়িয়া)","Bagnan (বাগনান)","Amta (আমতা)","Domjur (ডোমজুড়)","Sankrail (সাঁকরাইল)","Andul (আন্দুল)"],
+      "Hooghly": ["Chinsurah (চুঁচুড়া)","Chandannagar (চন্দননগর)","Serampore (শ্রীরামপুর)","Uttarpara (উত্তরপাড়া)","Rishra (রিষড়া)","Bhadreswar (ভদ্রেশ্বর)","Bandel (ব্যান্ডেল)","Tarakeswar (তারকেশ্বর)","Arambagh (আরামবাগ)","Singur (সিঙ্গুর)","Dankuni (ডানকুনি)"],
+      "Purba Bardhaman": ["Bardhaman Town (বর্ধমান)","Kalna (কালনা)","Katwa (কাটোয়া)","Memari (মেমারি)","Guskara (গুসকরা)","Bhatar (ভাতার)"],
+      "Paschim Bardhaman": ["Asansol (আসানসোল)","Durgapur (দুর্গাপুর)","Raniganj (রানিগঞ্জ)","Kulti (কুলটি)","Burnpur (বার্নপুর)","Andal (অন্ডাল)"],
+      "Murshidabad": ["Baharampur (বহরমপুর)","Lalbagh (লালবাগ)","Jangipur (জঙ্গিপুর)","Kandi (কান্দি)","Domkal (ডোমকল)","Beldanga (বেলডাঙ্গা)","Farakka (ফারাক্কা)","Raghunathganj (রঘুনাথগঞ্জ)"],
+      "Malda": ["English Bazar (ইংলিশ বাজার)","Old Malda","Chanchal (চাঁচল)","Gazole (গাজোল)","Kaliachak (কালিয়াচক)"],
+      "Kozhikode": ["Calicut City","Vadakara","Koyilandy","Feroke","Ramanattukara","Thamarassery","Mukkam","Kunnamangalam","Koduvally"],
+      "Ernakulam": ["Kochi","Aluva","Kakkanad","Edappally","Perumbavoor","Muvattupuzha","Angamaly","Tripunithura"],
+      "Mumbai": ["Andheri","Bandra","Dadar","Kurla","Borivali","Malad","Goregaon","Powai","Ghatkopar","Chembur"],
+      "Pune": ["Hinjawadi","Kothrud","Hadapsar","Wakad","Pimpri-Chinchwad","Baner","Viman Nagar","Katraj"]
+    };
+
     const STATES = Object.keys(INDIA_DISTRICTS);
 
     let deferredInstallPrompt = null;
@@ -448,9 +479,9 @@
     };
 
     const DEFAULT_POSTS = [
-      { id: "p1", type: "worker", name: "সুব্রত মণ্ডল (Rajmistry)", org: "", cat: "রাজমিস্ত্রি", rate: 700, unit: "/দিন", state: "West Bengal", district: "Nadia", pin: "741249", addr: "পানপুর বাজার পাড়া, হরিণঘাটা", lat: 22.9562, lng: 88.5671, phone: "9832411245", photo: "", desc: "পাকা ইটের গাঁথনি, ছাদ ঢালাই, প্লাস্টার ও বাথরুম টাইলস বসানোর অভিজ্ঞ মিস্ত্রি।", ts: 1730000001 },
-      { id: "p2", type: "job", name: "রহিম শেখ (মালিক)", org: "নিউ স্টার গার্মেন্টস কারখানা", cat: "কারখানা / মিল", rate: 14500, unit: "/মাস", state: "West Bengal", district: "Nadia", pin: "741222", addr: "চাকদহ স্টেশন রোড", lat: 23.0768, lng: 88.5205, phone: "9733189042", photo: "", desc: "গার্মেন্টস কারখানায় প্যাকিং ও মেশিন হেল্পার পদে ৮ জন কর্মী প্রয়োজন।", ts: 1730000002 },
-      { id: "p3", type: "worker", name: "ফারুক আহমেদ", org: "প্রাইভেট ও কমার্শিয়াল ড্রাইভার", cat: "ড্রাইভার", rate: 850, unit: "/দিন", state: "Kerala", district: "Kozhikode", pin: "673001", addr: "কোঝিকোড় (Calicut)", lat: 11.2588, lng: 75.7804, phone: "9447123490", photo: "", desc: "গাড়ি চালানোর ৮ বছরের অভিজ্ঞতা আছে। কোম্পানি বা পার্সোনাল গাড়ির জন্য যোগাযোগ করুন।", ts: 1730000003 }
+      { id: "p1", type: "worker", name: "সুব্রত মণ্ডল (Rajmistry)", org: "", cat: "রাজমিস্ত্রি", rate: 700, unit: "/দিন", state: "West Bengal", district: "Nadia", area: "Haringhata (হরিণঘাটা)", pin: "741249", addr: "পানপুর বাজার পাড়া", lat: 22.9562, lng: 88.5671, phone: "9832411245", photo: "", desc: "পাকা ইটের গাঁথনি, ছাদ ঢালাই, প্লাস্টার ও বাথরুম টাইলস বসানোর অভিজ্ঞ মিস্ত্রি।", ts: 1730000001 },
+      { id: "p2", type: "job", name: "রহিম শেখ (মালিক)", org: "নিউ স্টার গার্মেন্টস কারখানা", cat: "কারখানা / মিল", rate: 14500, unit: "/মাস", state: "West Bengal", district: "Nadia", area: "Chakdaha (চাকদহ)", pin: "741222", addr: "চাকদহ স্টেশন রোড", lat: 23.0768, lng: 88.5205, phone: "9733189042", photo: "", desc: "গার্মেন্টস কারখানায় প্যাকিং ও মেশিন হেল্পার পদে ৮ জন কর্মী প্রয়োজন।", ts: 1730000002 },
+      { id: "p3", type: "worker", name: "ফারুক আহমেদ", org: "প্রাইভেট ও কমার্শিয়াল ড্রাইভার", cat: "ড্রাইভার", rate: 850, unit: "/দিন", state: "Kerala", district: "Kozhikode", area: "Calicut City", pin: "673001", addr: "কোঝিকোড় (Calicut)", lat: 11.2588, lng: 75.7804, phone: "9447123490", photo: "", desc: "গাড়ি চালানোর ৮ বছরের অভিজ্ঞতা আছে। কোম্পানি বা পার্সোনাল গাড়ির জন্য যোগাযোগ করুন।", ts: 1730000003 }
     ];
 
     let posts = JSON.parse(localStorage.getItem("es_posts5")) || DEFAULT_POSTS;
@@ -461,7 +492,7 @@
     let usedUtrs = JSON.parse(localStorage.getItem("es_utrs5")) || [];
     let chats = JSON.parse(localStorage.getItem("es_chats5")) || {};
     let notifs = JSON.parse(localStorage.getItem("es_notifs5")) || [
-      { id: "n0", title: "এলাকার সেবা অ্যাপে স্বাগতম!", body: "সারা ভারতের সব রাজ্য ও জেলার কাজ ও মিস্ত্রি এখন এক জায়গায়।", time: "এইমাত্র" }
+      { id: "n0", title: "এলাকার সেবা অ্যাপে স্বাগতম!", body: "রাজ্য ➔ জেলা ➔ এলাকার জায়গার নাম বেছে কাজ ও মিস্ত্রি খুঁজুন।", time: "এইমাত্র" }
     ];
 
     let uLoc = { lat: 22.9562, lng: 88.5671 };
@@ -469,6 +500,7 @@
     let uploadedPhotoBase64 = "";
     let selState = "ALL";
     let selDistrict = "ALL";
+    let selArea = "ALL";
     let formType = "worker";
     let activeChatId = null;
     let payCtx = null;
@@ -495,6 +527,86 @@
       }
     }
 
+    // ==================== 3-LEVEL LOCATION: STATE -> DISTRICT -> AREA ====================
+    function getAreasForDistrict(dist) {
+      const preset = DISTRICT_AREAS[dist] || [];
+      const fromPosts = posts.filter(p => p.district === dist && p.area).map(p => p.area);
+      return [...new Set([...preset, ...fromPosts])];
+    }
+
+    function onStateChange(st) {
+      selState = st;
+      selDistrict = "ALL";
+      selArea = "ALL";
+      const dEl = document.getElementById("homeDistrict");
+      const aEl = document.getElementById("homeArea");
+      if (st === "ALL") {
+        dEl.innerHTML = `<option value="ALL">সব জেলা (All Districts)</option>`;
+        aEl.innerHTML = `<option value="ALL">📍 সব এলাকা / জায়গার নাম (All Areas)</option>`;
+      } else {
+        dEl.innerHTML = `<option value="ALL">সব জেলা (${st})</option>` + (INDIA_DISTRICTS[st] || []).map(d => `<option value="${d}">${d}</option>`).join("");
+        aEl.innerHTML = `<option value="ALL">📍 আগে জেলা বাছুন (All Areas)</option>`;
+      }
+      renderLists();
+    }
+
+    function onDistrictChange(dist) {
+      selDistrict = dist;
+      selArea = "ALL";
+      const aEl = document.getElementById("homeArea");
+      if (dist === "ALL") {
+        aEl.innerHTML = `<option value="ALL">📍 সব এলাকা / জায়গার নাম (All Areas)</option>`;
+      } else {
+        const areas = getAreasForDistrict(dist);
+        aEl.innerHTML = `<option value="ALL">📍 সব এলাকা (${dist})</option>` +
+          areas.map(a => `<option value="${a}">📍 ${a}</option>`).join("") +
+          `<option value="OTHER">🔍 নিচে সার্চ বক্সে এলাকার নাম লিখুন...</option>`;
+      }
+      renderLists();
+    }
+
+    function onAreaChange(ar) {
+      if (ar === "OTHER") {
+        selArea = "ALL";
+        document.getElementById("homeSearch").focus();
+      } else {
+        selArea = ar;
+      }
+      renderLists();
+    }
+
+    function populateFormDistricts(st) {
+      const dists = INDIA_DISTRICTS[st] || [];
+      document.getElementById("fDistrict").innerHTML = dists.map(d => `<option value="${d}">${d}</option>`).join("");
+      if (dists.length > 0) populateFormAreas(dists[0]);
+    }
+
+    function populateFormAreas(dist) {
+      const areas = getAreasForDistrict(dist);
+      const sel = document.getElementById("fAreaSelect");
+      sel.innerHTML = `<option value="">📍 এলাকা বাছুন...</option>` +
+        areas.map(a => `<option value="${a}">${a}</option>`).join("") +
+        `<option value="__CUSTOM__">✍️ অন্য এলাকার নাম লিখব</option>`;
+      if (areas.length > 0) {
+        sel.value = areas[0];
+        document.getElementById("fAreaCustom").value = areas[0];
+      } else {
+        sel.value = "__CUSTOM__";
+        document.getElementById("fAreaCustom").value = "";
+      }
+    }
+
+    function onFormAreaSelect(val) {
+      const inp = document.getElementById("fAreaCustom");
+      if (val && val !== "__CUSTOM__") {
+        inp.value = val;
+      } else {
+        inp.value = "";
+        inp.focus();
+      }
+    }
+
+    // ==================== FIREBASE SYNC & NOTIFICATIONS ====================
     async function syncFromFirebase(notifyNew) {
       if (!cfg.fbUrl) return;
       const cleanUrl = cfg.fbUrl.replace(/\/$/, "") + "/posts.json";
@@ -508,10 +620,11 @@
             const brandNew = remoteList.filter(p => !oldIds.has(p.id));
             posts = remoteList;
             localStorage.setItem("es_posts5", JSON.stringify(posts));
-            renderLists();
+            if (selDistrict !== "ALL") onDistrictChange(selDistrict);
+            else renderLists();
             if (notifyNew && brandNew.length > 0) {
               const latest = brandNew[0];
-              triggerInstantNotification(`নতুন ${latest.type === 'job' ? 'কাজের নিয়োগ' : 'কর্মী পোস্ট'}: ${latest.cat}`, `${latest.name} (${latest.district || ""}, ${latest.state}) - ₹${latest.rate}${latest.unit}`);
+              triggerInstantNotification(`নতুন ${latest.type === 'job' ? 'কাজের নিয়োগ' : 'কর্মী পোস্ট'}: ${latest.cat}`, `${latest.name} (${latest.area || latest.district || ""}, ${latest.state}) - ₹${latest.rate}${latest.unit}`);
             }
           }
         }
@@ -583,6 +696,7 @@
     function closeNotifModal() { document.getElementById("notifModal").classList.add("hidden"); }
     function clearNotifs() { notifs = []; localStorage.setItem("es_notifs5", "[]"); renderNotifs(); }
 
+    // ==================== OTP REGISTRATION ====================
     function openAuthModal() {
       document.getElementById("authModal").classList.remove("hidden");
       if (currentUser) {
@@ -591,7 +705,7 @@
         document.getElementById("otpStep2").classList.add("hidden");
         document.getElementById("profName").textContent = currentUser.name;
         document.getElementById("profPhone").textContent = "✅ Verified: +91 " + currentUser.phone;
-        document.getElementById("profLoc").textContent = `📍 ${currentUser.district}, ${currentUser.state}`;
+        document.getElementById("profLoc").textContent = `📍 ${currentUser.area ? currentUser.area + ", " : ""}${currentUser.district}, ${currentUser.state}`;
       } else {
         document.getElementById("loggedInView").classList.add("hidden");
         document.getElementById("otpStep1").classList.remove("hidden");
@@ -603,6 +717,7 @@
     function populateRegDistricts(st) {
       document.getElementById("regDistrict").innerHTML = (INDIA_DISTRICTS[st] || []).map(d => `<option value="${d}">${d}</option>`).join("");
     }
+    function populateRegAreas() {}
 
     function sendOtpCode() {
       const name = document.getElementById("regName").value.trim();
@@ -621,12 +736,13 @@
         name: document.getElementById("regName").value.trim(),
         phone: document.getElementById("regPhone").value.trim(),
         state: document.getElementById("regState").value,
-        district: document.getElementById("regDistrict").value
+        district: document.getElementById("regDistrict").value,
+        area: document.getElementById("regArea").value.trim()
       };
       localStorage.setItem("es_user5", JSON.stringify(currentUser));
       updateUserUI();
       closeAuthModal();
-      triggerInstantNotification("✅ রেজিস্ট্রেশন সফল!", `স্বাগতম ${currentUser.name} (${currentUser.district})!`);
+      triggerInstantNotification("✅ রেজিস্ট্রেশন সফল!", `স্বাগতম ${currentUser.name} (${currentUser.area || currentUser.district})!`);
     }
 
     function logoutUser() {
@@ -639,7 +755,7 @@
     function updateUserUI() {
       if (currentUser) {
         document.getElementById("authTopBtn").textContent = "✅ " + currentUser.name.split(" ")[0];
-        document.getElementById("userBadgeTxt").textContent = `✅ ${currentUser.name} (${currentUser.district})`;
+        document.getElementById("userBadgeTxt").textContent = `✅ ${currentUser.name} (${currentUser.area || currentUser.district})`;
         document.getElementById("guestRegBar").classList.add("hidden");
         document.getElementById("fName").value = currentUser.name;
         document.getElementById("fPhone").value = currentUser.phone;
@@ -648,27 +764,6 @@
         document.getElementById("userBadgeTxt").textContent = "ফ্রি পোস্ট • দরদাম • নম্বর আনলক";
         document.getElementById("guestRegBar").classList.remove("hidden");
       }
-    }
-
-    function onStateChange(st) {
-      selState = st;
-      selDistrict = "ALL";
-      const dEl = document.getElementById("homeDistrict");
-      if (st === "ALL") {
-        dEl.innerHTML = `<option value="ALL">সব জেলা (All Districts)</option>`;
-      } else {
-        dEl.innerHTML = `<option value="ALL">সব জেলা (${st})</option>` + (INDIA_DISTRICTS[st] || []).map(d => `<option value="${d}">${d}</option>`).join("");
-      }
-      renderLists();
-    }
-
-    function onDistrictChange(dist) {
-      selDistrict = dist;
-      renderLists();
-    }
-
-    function populateFormDistricts(st) {
-      document.getElementById("fDistrict").innerHTML = (INDIA_DISTRICTS[st] || []).map(d => `<option value="${d}">${d}</option>`).join("");
     }
 
     function handlePhoto(inp) {
@@ -688,7 +783,7 @@
 
     function referApp(fromModal = false) {
       const refLink = `${window.location.origin}${window.location.pathname}?ref=ES${Date.now().toString().slice(-4)}`;
-      const msg = `🏠 *এলাকার সেবা (Elakar Seba)* — সারা ভারতের কাজ ও মিস্ত্রি অ্যাপ!\n\n✅ দোকান, কোম্পানি, কারখানা, ড্রাইভার, রাজমিস্ত্রি — সব কাজ ও কর্মী খুঁজুন বা ফ্রি পোস্ট করুন।\n🎁 রেফার অফারে সারাজীবনের পাস মাত্র ₹৫০!\n\n👇 অ্যাপটি ইনস্টল করুন:\n${refLink}`;
+      const msg = `🏠 *এলাকার সেবা (Elakar Seba)* — সারা ভারতের কাজ ও মিস্ত্রি অ্যাপ!\n\n✅ রাজ্য ➔ জেলা ➔ এলাকার জায়গার নাম বেছে কাজ ও মিস্ত্রি খুঁজুন বা ফ্রি পোস্ট করুন।\n🎁 রেফার অফারে সারাজীবনের পাস মাত্র ₹৫০!\n\n👇 অ্যাপটি ইনস্টল করুন:\n${refLink}`;
       referCount += 1;
       localStorage.setItem("es_ref5", String(referCount));
       updateSubBanner();
@@ -743,7 +838,7 @@
     function cardHTML(p) {
       const open = unlocked.includes(p.id);
       const km = distKm(uLoc.lat, uLoc.lng, p.lat, p.lng);
-      const distTxt = km < 1 ? `📍 ${Math.round(km*1000)} মিটার দূরে` : (km < 50 ? `📍 ${km.toFixed(1)} কিমি দূরে` : `📍 ${p.district || ""}, ${p.state || ""}`);
+      const distTxt = km < 1 ? `📍 ${Math.round(km*1000)} মিটার দূরে` : (km < 50 ? `📍 ${km.toFixed(1)} কিমি দূরে` : `📍 ${p.area || p.district || ""}, ${p.state || ""}`);
       const mapUrl = `https://www.google.com/maps?q=${p.lat || 22.95},${p.lng || 88.56}`;
       const ph = String(p.phone || "0000000000");
       const masked = ph.slice(0,4) + "X-XXX" + ph.slice(-2);
@@ -764,7 +859,7 @@
             <div class="bg-emerald-50 border border-emerald-200 text-[#0b5d3b] font-bold text-xs px-2.5 py-1.5 rounded-xl shrink-0">₹${p.rate || 0}${p.unit || ""}</div>
           </div>
           <div class="bg-gray-50 rounded-xl p-2 flex justify-between items-center gap-2 text-[11px]">
-            <span>📍 ${p.addr || ""}, <b>${p.district || ""}</b>, ${p.state || ""} - <b>${p.pin || ""}</b></span>
+            <span>📍 ${p.addr || ""}, ${p.area ? `<b>${p.area}</b>, ` : ""}<b>${p.district || ""}</b>, ${p.state || ""} - <b>${p.pin || ""}</b></span>
             <a href="${mapUrl}" target="_blank" class="text-[#0b5d3b] font-bold underline shrink-0">ম্যাপ ↗</a>
           </div>
           ${open
@@ -794,13 +889,16 @@
       const hList = sortNear(posts.filter(p =>
         (selState === "ALL" || p.state === selState) &&
         (selDistrict === "ALL" || p.district === selDistrict) &&
-        (`${p.name} ${p.org} ${p.cat} ${p.district} ${p.addr} ${p.pin} ${p.desc}`.toLowerCase().includes(hq))
+        (selArea === "ALL" || (p.area || "").toLowerCase().includes(selArea.toLowerCase()) || (p.addr || "").toLowerCase().includes(selArea.toLowerCase())) &&
+        (`${p.name} ${p.org} ${p.cat} ${p.area || ""} ${p.district} ${p.addr} ${p.pin} ${p.desc}`.toLowerCase().includes(hq))
       ));
       document.getElementById("homeCount").textContent = `মোট ${hList.length}টি পোস্ট`;
-      document.getElementById("homeCards").innerHTML = hList.map(cardHTML).join("");
+      document.getElementById("homeCards").innerHTML = hList.length
+        ? hList.map(cardHTML).join("")
+        : `<div class="bg-white rounded-2xl p-6 text-center border text-xs text-gray-500">এই এলাকায় এখনো কোনো পোস্ট নেই। <b>+ পোস্ট / আবেদন</b> বাটনে চাপ দিয়ে প্রথম পোস্ট করুন!</div>`;
 
       const jList = sortNear(posts.filter(p =>
-        p.type === "job" && (`${p.name} ${p.org} ${p.cat} ${p.district} ${p.addr} ${p.pin} ${p.desc}`.toLowerCase().includes(jq))
+        p.type === "job" && (`${p.name} ${p.org} ${p.cat} ${p.area || ""} ${p.district} ${p.addr} ${p.pin} ${p.desc}`.toLowerCase().includes(jq))
       ));
       document.getElementById("jobCards").innerHTML = jList.map(cardHTML).join("");
     }
@@ -827,6 +925,7 @@
         unit: document.getElementById("fUnit").value,
         state: document.getElementById("fState").value,
         district: document.getElementById("fDistrict").value,
+        area: document.getElementById("fAreaCustom").value.trim(),
         pin: document.getElementById("fPin").value,
         addr: document.getElementById("fAddr").value,
         lat: postLoc.lat || uLoc.lat, lng: postLoc.lng || uLoc.lng,
@@ -839,10 +938,11 @@
       localStorage.setItem("es_posts5", JSON.stringify(posts));
       await pushPostToFirebase(newObj);
 
-      triggerInstantNotification(`🔔 নতুন পোস্ট প্রকাশিত!`, `${newObj.name} (${newObj.cat}) - ${newObj.district}, ${newObj.state}`);
+      triggerInstantNotification(`🔔 নতুন পোস্ট প্রকাশিত!`, `${newObj.name} (${newObj.cat}) - ${newObj.area}, ${newObj.district}`);
       e.target.reset();
       uploadedPhotoBase64 = "";
       document.getElementById("photoPreview").classList.add("hidden");
+      populateFormDistricts("West Bengal");
       renderLists();
       showTab(formType === "job" ? "jobs" : "home");
     }
@@ -851,7 +951,7 @@
       activeChatId = id;
       const p = posts.find(x => x.id === id);
       document.getElementById("chatTitle").textContent = p.name;
-      document.getElementById("chatSub").textContent = `${p.cat} • ${p.district || ""}, ${p.state || ""}`;
+      document.getElementById("chatSub").textContent = `${p.cat} • ${p.area || p.district || ""}, ${p.state || ""}`;
       const open = unlocked.includes(id);
       document.getElementById("chatDealBar").innerHTML = open
         ? `<span class="text-xs font-bold text-emerald-900">📞 +91 ${p.phone}</span><a href="tel:${p.phone}" class="brand-green text-white text-xs font-bold px-3 py-1 rounded-lg">কল করুন</a>`
@@ -962,7 +1062,7 @@
     function renderAdminPosts() {
       document.getElementById("adminPostList").innerHTML = posts.map(p => `
         <div class="flex justify-between items-center bg-gray-50 p-2 rounded-xl border text-xs">
-          <div><b>${p.name}</b> (${p.cat})<br><span class="text-[10px] text-gray-500">${p.district || ""}, ${p.state || ""} • +91 ${p.phone}</span></div>
+          <div><b>${p.name}</b> (${p.cat})<br><span class="text-[10px] text-gray-500">${p.area || ""}, ${p.district || ""}, ${p.state || ""} • +91 ${p.phone}</span></div>
           <button onclick="adminDeletePost('${p.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">ডিলিট</button>
         </div>
       `).join("");
