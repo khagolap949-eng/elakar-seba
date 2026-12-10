@@ -48,16 +48,12 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <!-- NOTIFICATION BELL -->
         <button onclick="openNotifModal()" id="bellBtn" class="relative w-8 h-8 rounded-xl bg-emerald-800 border border-emerald-400/40 flex items-center justify-center text-sm">
           🔔
           <span id="notifCount" class="hidden absolute -top-1 -right-1 bg-red-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
         </button>
-        <!-- USER REGISTER / PROFILE -->
         <button onclick="openAuthModal()" id="authTopBtn" class="px-2 py-1.5 rounded-xl bg-white text-[#0b5d3b] text-[10px] font-extrabold">📱 লগইন</button>
-        <!-- REFER -->
         <button onclick="referApp()" class="px-2 py-1.5 rounded-xl bg-emerald-700 border border-emerald-400/50 text-white text-[10px] font-bold">📤 রেফার</button>
-        <!-- 3-LANGUAGE SWITCHER -->
         <button onclick="cycleLang()" id="langBtn" class="px-2 h-8 rounded-xl bg-amber-400 text-emerald-950 font-extrabold text-[10px]">বাংলা</button>
       </div>
     </div>
@@ -152,7 +148,7 @@
       <div id="jobCards" class="space-y-3"></div>
     </section>
 
-    <!-- TAB 3: POST FORM (WITH PHOTO & DISTRICT) -->
+    <!-- TAB 3: POST FORM -->
     <section id="tab-post" class="hidden">
       <form onsubmit="addPost(event)" class="bg-white rounded-2xl p-4 shadow-sm border space-y-3">
         <div class="flex justify-between items-center border-b pb-2">
@@ -190,7 +186,6 @@
           </div>
         </div>
 
-        <!-- STATE & DISTRICT IN POST FORM -->
         <div class="grid grid-cols-2 gap-2">
           <select id="fState" onchange="populateFormDistricts(this.value)" class="border rounded-xl px-2.5 py-2.5 text-xs bg-white font-semibold"></select>
           <select id="fDistrict" class="border rounded-xl px-2.5 py-2.5 text-xs bg-white font-semibold"></select>
@@ -204,7 +199,6 @@
         <input type="text" id="fAddr" required placeholder="গ্রাম / পাড়া / বাজার / রাস্তার ঠিকানা *" class="w-full border rounded-xl px-3 py-2.5 text-xs" />
         <input type="tel" id="fPhone" maxlength="10" required placeholder="১০ সংখ্যার মোবাইল নম্বর (লুকানো থাকবে) *" class="w-full border rounded-xl px-3 py-2.5 text-xs" />
 
-        <!-- OPTIONAL PHOTO UPLOAD -->
         <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-2.5">
           <label class="block text-[11px] font-bold text-gray-700 mb-1">📷 কাজ বা দোকানের ছবি দিন (ঐচ্ছিক)</label>
           <input type="file" id="fPhoto" accept="image/*" onchange="handlePhoto(this)" class="text-xs w-full" />
@@ -216,7 +210,7 @@
       </form>
     </section>
 
-    <!-- TAB 4: ADMIN (UPI, FIREBASE LIVE DB & POST MODERATION) -->
+    <!-- TAB 4: ADMIN -->
     <section id="tab-admin" class="hidden space-y-3">
       <div id="adminLock" class="bg-white rounded-2xl p-5 border text-center space-y-3">
         <div class="text-3xl">🔐</div>
@@ -233,9 +227,8 @@
           </div>
 
           <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 space-y-1.5">
-            <label class="block text-[11px] font-bold text-blue-950">🌐 Firebase Realtime Database URL (সবার পোস্ট লাইভ করতে):</label>
-            <input type="url" id="inFbUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs font-mono" />
-            <p class="text-[10px] text-blue-800">এটি সেভ করলে সারা ভারতের সব ফোনে পোস্ট ও নোটিফিকেশন লাইভ সিঙ্ক হবে।</p>
+            <label class="block text-[11px] font-bold text-blue-950">🌐 Firebase Realtime Database URL:</label>
+            <input type="url" id="inFbUrl" placeholder="https://elakar-seba-default-rtdb.firebaseio.com" class="w-full bg-white border rounded-lg px-2.5 py-1.5 text-xs font-mono" />
           </div>
 
           <input type="text" id="inPayee" class="w-full border rounded-xl px-3 py-2 text-xs" placeholder="প্রাপকের নাম" />
@@ -248,7 +241,6 @@
           <button onclick="saveAdmin()" class="w-full brand-green text-white font-bold py-2.5 rounded-xl text-xs">💾 সব সেটিংস সেভ করুন</button>
         </div>
 
-        <!-- ADMIN MANAGE / DELETE POSTS -->
         <div class="bg-white rounded-2xl p-4 border space-y-2">
           <h3 class="text-xs font-bold text-gray-800 border-b pb-1.5">🗑️ সব পোস্ট ম্যানেজ / ডিলিট করুন</h3>
           <div id="adminPostList" class="space-y-2 max-h-72 overflow-y-auto"></div>
@@ -390,7 +382,6 @@
   </div>
 
   <script>
-    // ==================== ALL INDIA STATES & MAJOR DISTRICTS ====================
     const INDIA_DISTRICTS = {
       "West Bengal": ["Nadia","North 24 Parganas","South 24 Parganas","Kolkata","Howrah","Hooghly","Purba Bardhaman","Paschim Bardhaman","Murshidabad","Malda","Birbhum","Bankura","Purulia","Purba Medinipur","Paschim Medinipur","Jhargram","Darjeeling","Jalpaiguri","Alipurduar","Cooch Behar","Kalimpong","Uttar Dinajpur","Dakshin Dinajpur"],
       "Kerala": ["Kozhikode","Malappuram","Ernakulam","Thiruvananthapuram","Thrissur","Kannur","Kollam","Palakkad","Alappuzha","Kottayam","Idukki","Kasaragod","Pathanamthitta","Wayanad"],
@@ -424,7 +415,6 @@
     };
     const STATES = Object.keys(INDIA_DISTRICTS);
 
-    // ==================== PWA MANIFEST ====================
     let deferredInstallPrompt = null;
     function setupPWAManifest() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0b5d3b"/><path d="M256 112L96 240h48v160h88V288h48v112h88V240h48L256 112z" fill="#fbbf24"/></svg>`;
@@ -445,9 +435,16 @@
     }
     function closeInstallModal() { document.getElementById("installModal").classList.add("hidden"); }
 
-    // ==================== STATE & STORAGE ====================
-    let cfg = JSON.parse(localStorage.getItem("es_cfg5")) || {
-      payee: "Golap Khan", upi: "7365859166-2@ybl", dealFee: 29, subFee: 75, refSubFee: 50, pin: "7365", fbUrl: ""
+    const DEFAULT_FB_URL = "https://elakar-seba-default-rtdb.firebaseio.com";
+    let savedCfg = JSON.parse(localStorage.getItem("es_cfg5")) || {};
+    let cfg = {
+      payee: savedCfg.payee || "Golap Khan",
+      upi: savedCfg.upi || "7365859166-2@ybl",
+      dealFee: savedCfg.dealFee || 29,
+      subFee: savedCfg.subFee || 75,
+      refSubFee: savedCfg.refSubFee || 50,
+      pin: savedCfg.pin || "7365",
+      fbUrl: savedCfg.fbUrl || DEFAULT_FB_URL
     };
 
     const DEFAULT_POSTS = [
@@ -476,7 +473,7 @@
     let activeChatId = null;
     let payCtx = null;
     let generatedOtp = "";
-    let langIdx = 0; // 0: BN, 1: HI, 2: EN
+    let langIdx = 0;
 
     function init() {
       setupPWAManifest();
@@ -492,14 +489,12 @@
       getGPS(false);
       renderLists();
 
-      // Live Firebase Sync Polling (every 8 seconds if Firebase URL is set)
       if (cfg.fbUrl) {
         syncFromFirebase(false);
-        setInterval(() => syncFromFirebase(true), 8000);
+        setInterval(() => syncFromFirebase(true), 6000);
       }
     }
 
-    // ==================== FIREBASE LIVE MULTI-USER SYNC & NOTIFICATIONS ====================
     async function syncFromFirebase(notifyNew) {
       if (!cfg.fbUrl) return;
       const cleanUrl = cfg.fbUrl.replace(/\/$/, "") + "/posts.json";
@@ -507,16 +502,16 @@
         const res = await fetch(cleanUrl);
         const data = await res.json();
         if (data && typeof data === "object") {
-          const remoteList = Object.values(data).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-          const oldIds = new Set(posts.map(p => p.id));
-          const brandNew = remoteList.filter(p => !oldIds.has(p.id));
-          if (brandNew.length > 0) {
+          const remoteList = Object.values(data).filter(x => x && x.id).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          if (remoteList.length > 0) {
+            const oldIds = new Set(posts.map(p => p.id));
+            const brandNew = remoteList.filter(p => !oldIds.has(p.id));
             posts = remoteList;
             localStorage.setItem("es_posts5", JSON.stringify(posts));
             renderLists();
-            if (notifyNew) {
+            if (notifyNew && brandNew.length > 0) {
               const latest = brandNew[0];
-              triggerInstantNotification(`নতুন ${latest.type === 'job' ? 'কাজের নিয়োগ' : 'কর্মী পোস্ট'}: ${latest.cat}`, `${latest.name} (${latest.district}, ${latest.state}) - ₹${latest.rate}${latest.unit}`);
+              triggerInstantNotification(`নতুন ${latest.type === 'job' ? 'কাজের নিয়োগ' : 'কর্মী পোস্ট'}: ${latest.cat}`, `${latest.name} (${latest.district || ""}, ${latest.state}) - ₹${latest.rate}${latest.unit}`);
             }
           }
         }
@@ -588,7 +583,6 @@
     function closeNotifModal() { document.getElementById("notifModal").classList.add("hidden"); }
     function clearNotifs() { notifs = []; localStorage.setItem("es_notifs5", "[]"); renderNotifs(); }
 
-    // ==================== OTP REGISTRATION ====================
     function openAuthModal() {
       document.getElementById("authModal").classList.remove("hidden");
       if (currentUser) {
@@ -656,7 +650,6 @@
       }
     }
 
-    // ==================== STATE & DISTRICT FILTERS ====================
     function onStateChange(st) {
       selState = st;
       selDistrict = "ALL";
@@ -691,7 +684,6 @@
       reader.readAsDataURL(file);
     }
 
-    // ==================== REFER & SUBSCRIPTION ====================
     function getCurrentSubPrice() { return referCount >= 1 ? cfg.refSubFee : cfg.subFee; }
 
     function referApp(fromModal = false) {
@@ -722,7 +714,6 @@
       }
     }
 
-    // ==================== GPS, CARDS & LISTS ====================
     function setQuick(txt) { document.getElementById("homeSearch").value = txt; renderLists(); }
 
     function distKm(lat1, lon1, lat2, lon2) {
@@ -752,9 +743,10 @@
     function cardHTML(p) {
       const open = unlocked.includes(p.id);
       const km = distKm(uLoc.lat, uLoc.lng, p.lat, p.lng);
-      const distTxt = km < 1 ? `📍 ${Math.round(km*1000)} মিটার দূরে` : (km < 50 ? `📍 ${km.toFixed(1)} কিমি দূরে` : `📍 ${p.district || ""}, ${p.state}`);
+      const distTxt = km < 1 ? `📍 ${Math.round(km*1000)} মিটার দূরে` : (km < 50 ? `📍 ${km.toFixed(1)} কিমি দূরে` : `📍 ${p.district || ""}, ${p.state || ""}`);
       const mapUrl = `https://www.google.com/maps?q=${p.lat || 22.95},${p.lng || 88.56}`;
-      const masked = p.phone.slice(0,4) + "X-XXX" + p.phone.slice(-2);
+      const ph = String(p.phone || "0000000000");
+      const masked = ph.slice(0,4) + "X-XXX" + ph.slice(-2);
 
       return `
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 space-y-2">
@@ -765,28 +757,28 @@
           ${p.photo ? `<img src="${p.photo}" class="w-full h-36 object-cover rounded-xl border" />` : ""}
           <div class="flex justify-between items-start gap-2">
             <div>
-              <h3 class="text-sm font-bold text-gray-900">${p.name}</h3>
+              <h3 class="text-sm font-bold text-gray-900">${p.name || ""}</h3>
               ${p.org ? `<p class="text-xs font-bold text-[#0b5d3b]">🏪 ${p.org}</p>` : ""}
-              <span class="inline-block mt-1 text-[11px] bg-emerald-50 text-[#0b5d3b] font-semibold px-2 py-0.5 rounded">${p.cat}</span>
+              <span class="inline-block mt-1 text-[11px] bg-emerald-50 text-[#0b5d3b] font-semibold px-2 py-0.5 rounded">${p.cat || ""}</span>
             </div>
-            <div class="bg-emerald-50 border border-emerald-200 text-[#0b5d3b] font-bold text-xs px-2.5 py-1.5 rounded-xl shrink-0">₹${p.rate}${p.unit}</div>
+            <div class="bg-emerald-50 border border-emerald-200 text-[#0b5d3b] font-bold text-xs px-2.5 py-1.5 rounded-xl shrink-0">₹${p.rate || 0}${p.unit || ""}</div>
           </div>
           <div class="bg-gray-50 rounded-xl p-2 flex justify-between items-center gap-2 text-[11px]">
-            <span>📍 ${p.addr}, <b>${p.district || ""}</b>, ${p.state} - <b>${p.pin}</b></span>
+            <span>📍 ${p.addr || ""}, <b>${p.district || ""}</b>, ${p.state || ""} - <b>${p.pin || ""}</b></span>
             <a href="${mapUrl}" target="_blank" class="text-[#0b5d3b] font-bold underline shrink-0">ম্যাপ ↗</a>
           </div>
           ${open
             ? `<div class="bg-emerald-50 border border-emerald-300 rounded-xl p-2 flex justify-between items-center">
-                 <span class="text-xs font-extrabold text-emerald-950">📞 +91 ${p.phone}</span>
-                 <a href="tel:${p.phone}" class="brand-green text-white text-xs font-bold px-3 py-1.5 rounded-xl">কল করুন</a>
+                 <span class="text-xs font-extrabold text-emerald-950">📞 +91 ${ph}</span>
+                 <a href="tel:${ph}" class="brand-green text-white text-xs font-bold px-3 py-1.5 rounded-xl">কল করুন</a>
                </div>`
             : `<p class="text-xs font-semibold text-gray-700">মোবাইল: <span class="font-mono font-bold">${masked}</span> <span class="text-amber-700">(ডিল হলে আনলক)</span></p>`
           }
-          <p class="text-xs text-gray-600">${p.desc}</p>
+          <p class="text-xs text-gray-600">${p.desc || ""}</p>
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button onclick="openChat('${p.id}')" class="brand-green text-white font-bold py-2.5 rounded-xl text-xs">💬 কথা বলুন / দরদাম</button>
             ${open
-              ? `<a href="tel:${p.phone}" class="bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs text-center">📞 সরাসরি কল</a>`
+              ? `<a href="tel:${ph}" class="bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs text-center">📞 সরাসরি কল</a>`
               : `<button onclick="openDealPay('${p.id}')" class="bg-amber-50 border border-amber-400 text-amber-950 font-bold py-2.5 rounded-xl text-xs">🤝 Deal Confirm (₹${cfg.dealFee})</button>`
             }
           </div>
@@ -855,12 +847,11 @@
       showTab(formType === "job" ? "jobs" : "home");
     }
 
-    // ==================== CHAT & UPI PAYMENT ====================
     function openChat(id) {
       activeChatId = id;
       const p = posts.find(x => x.id === id);
       document.getElementById("chatTitle").textContent = p.name;
-      document.getElementById("chatSub").textContent = `${p.cat} • ${p.district}, ${p.state}`;
+      document.getElementById("chatSub").textContent = `${p.cat} • ${p.district || ""}, ${p.state || ""}`;
       const open = unlocked.includes(id);
       document.getElementById("chatDealBar").innerHTML = open
         ? `<span class="text-xs font-bold text-emerald-900">📞 +91 ${p.phone}</span><a href="tel:${p.phone}" class="brand-green text-white text-xs font-bold px-3 py-1 rounded-lg">কল করুন</a>`
@@ -937,12 +928,11 @@
       closePay();
     }
 
-    // ==================== ADMIN & LANGUAGE ====================
     function checkAdminPin() {
       if (document.getElementById("pinInput").value === cfg.pin) {
         document.getElementById("adminLock").classList.add("hidden");
         document.getElementById("adminPanel").classList.remove("hidden");
-        document.getElementById("inFbUrl").value = cfg.fbUrl || "";
+        document.getElementById("inFbUrl").value = cfg.fbUrl || DEFAULT_FB_URL;
         document.getElementById("inPayee").value = cfg.payee;
         document.getElementById("inUpi").value = cfg.upi;
         document.getElementById("inDeal").value = cfg.dealFee;
@@ -956,7 +946,7 @@
       document.getElementById("adminPanel").classList.add("hidden");
     }
     function saveAdmin() {
-      cfg.fbUrl = document.getElementById("inFbUrl").value.trim();
+      cfg.fbUrl = document.getElementById("inFbUrl").value.trim() || DEFAULT_FB_URL;
       cfg.payee = document.getElementById("inPayee").value;
       cfg.upi = document.getElementById("inUpi").value;
       cfg.dealFee = Number(document.getElementById("inDeal").value);
@@ -972,7 +962,7 @@
     function renderAdminPosts() {
       document.getElementById("adminPostList").innerHTML = posts.map(p => `
         <div class="flex justify-between items-center bg-gray-50 p-2 rounded-xl border text-xs">
-          <div><b>${p.name}</b> (${p.cat})<br><span class="text-[10px] text-gray-500">${p.district}, ${p.state} • +91 ${p.phone}</span></div>
+          <div><b>${p.name}</b> (${p.cat})<br><span class="text-[10px] text-gray-500">${p.district || ""}, ${p.state || ""} • +91 ${p.phone}</span></div>
           <button onclick="adminDeletePost('${p.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold">ডিলিট</button>
         </div>
       `).join("");
